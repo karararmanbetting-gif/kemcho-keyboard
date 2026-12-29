@@ -29,5 +29,7 @@
 
     <color name="status_ok">#5EEAD4</color>
     <color name="status_ok_bg">#134E4A</color>
+    <color name="status_warn">#FBBF24</color>
+    <color name="status_warn_bg">#451A03</color>
     <color name="status_danger">#F87171</color>
 </resources>

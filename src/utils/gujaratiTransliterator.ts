@@ -858,6 +858,11 @@ export const CASUAL_DICTIONARY: Record<string, string> = {
   // Everyday English loanwords commonly typed in Gujarati script
   'ફ્યુચર': 'future',
   'ફયુચર': 'future',
+  'ફ્યૂચર': 'future',
+  'ફયૂચર': 'future',
+  'ફિયુચર': 'future',
+  'ફીયુચર': 'future',
+  'ફિયૂચર': 'future',
   'મોબાઈલ': 'mobile',
   'મોબાઇલ': 'mobile',
   'વિડિયો': 'video',
@@ -1627,6 +1632,9 @@ export function getWordAlternates(
     'લગ્ન': ['lagna', 'lagn'],
     'ફ્યુચર': ['fyuchar', 'future'],
     'ફયુચર': ['fyuchar', 'future'],
+    'ફ્યૂચર': ['fyuchar', 'future'],
+    'ફિયુચર': ['fiyuchar', 'future'],
+    'ફીયુચર': ['fiyuchar', 'future'],
     'ઓપ્શન': ['opshan', 'option'],
     'ટેન્શન': ['tenshan', 'tension'],
     'મોબાઈલ': ['mobail', 'mobile'],
@@ -1712,6 +1720,9 @@ export const ORTHOGRAPHY_CORRECTIONS: Record<string, { suggested: string; roman:
   'દિવાલિ': { suggested: 'દિવાળી', roman: 'diwali', reason: 'દીર્ઘ ી' },
   'નવરાત્રિ': { suggested: 'નવરાત્રી', roman: 'navratri', reason: 'દીર્ઘ ી' },
   'ગુજરાતિ': { suggested: 'ગુજરાતી', roman: 'gujarati', reason: 'દીર્ઘ ી' },
+  'ફિયુચર': { suggested: 'ફ્યુચર', roman: 'future', reason: 'ફ્ય જોડાક્ષર' },
+  'ફીયુચર': { suggested: 'ફ્યુચર', roman: 'future', reason: 'ફ્ય જોડાક્ષર' },
+  'ફયુચર': { suggested: 'ફ્યુચર', roman: 'future', reason: 'ફ્ય જોડાક્ષર' },
 };
 
 const ORTHOGRAPHY_TRIGGERS: Record<string, string[]> = {

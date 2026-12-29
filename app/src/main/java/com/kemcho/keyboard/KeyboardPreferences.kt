@@ -73,6 +73,13 @@ class KeyboardPreferences(context: Context) {
         persistDictionary(map)
     }
 
+    var onlineMediaFeedUrl: String
+        get() = prefs.getString(KEY_MEDIA_FEED_URL, "").orEmpty()
+        set(value) {
+            val trimmed = value.trim()
+            prefs.edit().putString(KEY_MEDIA_FEED_URL, trimmed).apply()
+        }
+
     private fun persistDictionary(map: Map<String, String>) {
         val json = JSONObject()
         for ((k, v) in map) {
@@ -87,6 +94,7 @@ class KeyboardPreferences(context: Context) {
         private const val KEY_VIBRATION = "vibration_enabled"
         private const val KEY_HEIGHT_SCALE = "height_scale_percent"
         private const val KEY_CUSTOM_DICT = "custom_dictionary_json"
+        private const val KEY_MEDIA_FEED_URL = "online_media_feed_url"
         const val DEFAULT_HEIGHT_PERCENT = 100
     }
 }

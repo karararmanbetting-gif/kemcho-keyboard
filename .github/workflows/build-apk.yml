@@ -32,9 +32,13 @@ jobs:
           gradle-version: '8.7'
 
       - name: Run unit tests
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: gradle testDebugUnitTest --no-daemon --stacktrace
 
       - name: Build Debug APK
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
         run: gradle assembleDebug --no-daemon --stacktrace
 
       - name: Upload Debug APK artifact

@@ -1,6 +1,6 @@
 {
   "name": "KemCho Keyboard",
   "description": "Type pure Gujarati script like કેમ છો and instantly convert it into English-script Gujlish like Kem cho for messaging.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -10,6 +10,8 @@ import {
   EyeOff,
   GraduationCap,
   Keyboard,
+  Mic,
+  MicOff,
   RotateCcw,
   Send,
   Settings2,
@@ -21,6 +23,7 @@ import {
 import { AppSheet, SheetTab } from './components/AppSheet';
 import { GujaratiKeyboard } from './components/GujaratiKeyboard';
 import { LearnProgress } from './components/LearnPanel';
+import { useGujaratiVoice } from './hooks/useGujaratiVoice';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import {
   CasingMode,
@@ -120,6 +123,7 @@ export default function App() {
   const chatEndRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const voiceBaseRef = useRef<string>('');
 
   const pwa = usePWAInstall();
   const isOnline = useOnlineStatus();
@@ -233,6 +237,27 @@ export default function App() {
     setToast(msg);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2000);
+  };
+
+  const voice = useGujaratiVoice({
+    onTranscript: (spokenText, isFinal) => {
+      const base = voiceBaseRef.current;
+      const sep = base && !/\s$/.test(base) ? ' ' : '';
+      const next = `${base}${sep}${spokenText}`;
+      setInputText(next);
+      setCursorPos(next.length);
+      if (isFinal) {
+        voiceBaseRef.current = next;
+      }
+    },
+    onError: (msg) => showToast(msg),
+  });
+
+  const handleToggleVoice = () => {
+    if (!voice.isListening) {
+      voiceBaseRef.current = inputText;
+    }
+    voice.toggle();
   };
 
   const handleCopyText = async (text: string, labelKey: string) => {
@@ -728,6 +753,24 @@ export default function App() {
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={handleToggleVoice}
+            aria-label={voice.isListening ? 'Stop voice typing' : 'Voice typing'}
+            title={voice.isListening ? 'Stop voice typing' : 'Gujarati voice typing'}
+            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+              voice.isListening
+                ? 'bg-red-500 text-white animate-pulse'
+                : 'bg-[#F1F5F9] text-[#475569] hover:text-[#0B5D6B]'
+            }`}
+          >
+            {voice.isListening ? (
+              <MicOff className="w-[18px] h-[18px]" />
+            ) : (
+              <Mic className="w-[18px] h-[18px]" />
+            )}
+          </button>
 
           <button
             type="button"

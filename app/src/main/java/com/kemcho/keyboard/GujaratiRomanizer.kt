@@ -928,6 +928,11 @@ object GujaratiRomanizer {
         // Everyday English loanwords commonly typed in Gujarati script
         "ફ્યુચર" to "future",
         "ફયુચર" to "future",
+        "ફ્યૂચર" to "future",
+        "ફયૂચર" to "future",
+        "ફિયુચર" to "future",
+        "ફીયુચર" to "future",
+        "ફિયૂચર" to "future",
         "મોબાઈલ" to "mobile",
         "મોબાઇલ" to "mobile",
         "વિડિયો" to "video",
@@ -1313,6 +1318,9 @@ object GujaratiRomanizer {
             "શુભેચ્છા" -> { alts.add("shubhechchha"); alts.add("shubhechha") }
             "ફ્યુચર" -> { alts.add("fyuchar"); alts.add("future") }
             "ફયુચર" -> { alts.add("fyuchar"); alts.add("future") }
+            "ફ્યૂચર" -> { alts.add("fyuchar"); alts.add("future") }
+            "ફિયુચર" -> { alts.add("fiyuchar"); alts.add("future") }
+            "ફીયુચર" -> { alts.add("fiyuchar"); alts.add("future") }
             "ઓપ્શન" -> { alts.add("opshan"); alts.add("option") }
             "ટેન્શન" -> { alts.add("tenshan"); alts.add("tension") }
             "મોબાઈલ" -> { alts.add("mobail"); alts.add("mobile") }
@@ -1395,7 +1403,10 @@ object GujaratiRomanizer {
         "સંપુર્ણ" to OrthographyCorrection("સંપૂર્ણ", "sampurna", "દીર્ઘ ૂ"),
         "દિવાલિ" to OrthographyCorrection("દિવાળી", "diwali", "દીર્ઘ ી"),
         "નવરાત્રિ" to OrthographyCorrection("નવરાત્રી", "navratri", "દીર્ઘ ી"),
-        "ગુજરાતિ" to OrthographyCorrection("ગુજરાતી", "gujarati", "દીર્ઘ ી")
+        "ગુજરાતિ" to OrthographyCorrection("ગુજરાતી", "gujarati", "દીર્ઘ ી"),
+        "ફિયુચર" to OrthographyCorrection("ફ્યુચર", "future", "ફ્ય જોડાક્ષર"),
+        "ફીયુચર" to OrthographyCorrection("ફ્યુચર", "future", "ફ્ય જોડાક્ષર"),
+        "ફયુચર" to OrthographyCorrection("ફ્યુચર", "future", "ફ્ય જોડાક્ષર")
     )
 
     private val ORTHOGRAPHY_TRIGGERS: Map<String, List<String>> = hashMapOf(
@@ -1437,6 +1448,123 @@ object GujaratiRomanizer {
             }
         }
         return result.take(2)
+    }
+
+    enum class SpellStatus {
+        VALID,
+        CUSTOM,
+        CORRECTION_AVAILABLE,
+        UNKNOWN
+    }
+
+    data class SuggestionSlot(
+        val display: String,
+        val hint: String?,
+        val commitText: String,
+        val isCorrection: Boolean
+    )
+
+    data class BufferAnalysis(
+        val roman: String,
+        val status: SpellStatus,
+        val correction: OrthographyCorrection?,
+        val suggestions: List<SuggestionSlot>
+    )
+
+    fun analyzeBuffer(
+        gujaratiWord: String,
+        mode: Mode = Mode.CASUAL,
+        customOverrides: Map<String, String> = emptyMap()
+    ): BufferAnalysis {
+        val cleaned = gujaratiWord.replace("\u200C", "").replace("\u200D", "").trim()
+        if (cleaned.isEmpty()) {
+            val idle = listOf(
+                SuggestionSlot("kem", "કેમ", "kem", false),
+                SuggestionSlot(
+                    if (mode == Mode.FORMAL) "chho" else "cho",
+                    "છો",
+                    if (mode == Mode.FORMAL) "chho" else "cho",
+                    false
+                ),
+                SuggestionSlot(
+                    if (mode == Mode.FORMAL) "majaamaa" else "majama",
+                    "મજામાં",
+                    if (mode == Mode.FORMAL) "majaamaa" else "majama",
+                    false
+                )
+            )
+            return BufferAnalysis("", SpellStatus.VALID, null, idle)
+        }
+
+        val activeDict = if (mode == Mode.FORMAL) FORMAL_DICTIONARY else CASUAL_DICTIONARY
+        val roman = romanizeWord(cleaned, mode, customOverrides)
+        val isCustom = customOverrides.containsKey(cleaned) || customOverrides.containsKey(gujaratiWord)
+        val correction = if (isCustom) null else getOrthographyCorrection(cleaned)
+
+        val status = when {
+            isCustom -> SpellStatus.CUSTOM
+            correction != null -> SpellStatus.CORRECTION_AVAILABLE
+            activeDict.containsKey(cleaned) -> SpellStatus.VALID
+            else -> SpellStatus.UNKNOWN
+        }
+
+        val slots = ArrayList<SuggestionSlot>(3)
+        val seenCommit = HashSet<String>()
+
+        fun tryAddSlot(display: String, hint: String?, commitText: String, isCorrection: Boolean) {
+            if (slots.size >= 3) return
+            val key = commitText.lowercase()
+            if (commitText.isEmpty() || seenCommit.contains(key)) return
+            seenCommit.add(key)
+            slots.add(SuggestionSlot(display, hint, commitText, isCorrection))
+        }
+
+        // 1. Highest priority: orthography / conjunct auto-correction
+        if (correction != null) {
+            tryAddSlot(correction.roman, correction.suggested, correction.roman, true)
+        }
+
+        // 2. Live transliterated word for current buffer
+        tryAddSlot(roman, cleaned, roman, false)
+
+        // 3. Orthography trigger completions for complex conjunct prefixes (e.g., દ્વા, શૃ, દ્રા, ઋ, ક્ષ)
+        val orthoHints = getOrthographySuggestions(cleaned)
+        for (hintGu in orthoHints) {
+            if (slots.size >= 3) break
+            if (hintGu != cleaned) {
+                val hintRoman = romanizeWord(hintGu, mode, customOverrides)
+                tryAddSlot(hintRoman, hintGu, hintRoman, correction == null && hintGu == orthoHints.firstOrNull())
+            }
+        }
+
+        // 4. Opposite mode / popular alternate spellings
+        val alts = getAlternates(cleaned, roman, mode, customOverrides)
+        for (alt in alts) {
+            if (slots.size >= 3) break
+            tryAddSlot(alt, cleaned, alt, false)
+        }
+
+        // 5. Prefix predictions from the 950+ built-in dictionary (shortest matches first)
+        if (slots.size < 3 && cleaned.isNotEmpty()) {
+            val prefixMatches = ArrayList<Pair<String, String>>()
+            for ((dictGu, dictEn) in activeDict) {
+                if (dictGu != cleaned && dictGu.startsWith(cleaned)) {
+                    prefixMatches.add(dictGu to dictEn)
+                }
+            }
+            prefixMatches.sortBy { it.first.length }
+            for ((dictGu, dictEn) in prefixMatches) {
+                if (slots.size >= 3) break
+                tryAddSlot(dictEn, dictGu, dictEn, false)
+            }
+        }
+
+        return BufferAnalysis(
+            roman = roman,
+            status = status,
+            correction = correction,
+            suggestions = slots
+        )
     }
 
     private fun romanizeAlgorithmic(word: String, mode: Mode): String {

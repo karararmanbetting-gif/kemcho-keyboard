@@ -109,6 +109,9 @@ class GujaratiRomanizerTest {
     fun englishLoanwordsMapToStandardEnglishSpellings() {
         assertEquals("future", GujaratiRomanizer.romanizeWord("ફ્યુચર", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("future", GujaratiRomanizer.romanizeWord("ફયુચર", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("future", GujaratiRomanizer.romanizeWord("ફિયુચર", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("future", GujaratiRomanizer.romanizeWord("ફીયુચર", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("future", GujaratiRomanizer.romanizeWord("ફ્યૂચર", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("mobile", GujaratiRomanizer.romanizeWord("મોબાઈલ", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("video", GujaratiRomanizer.romanizeWord("વિડિયો", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("option", GujaratiRomanizer.romanizeWord("ઓપ્શન", GujaratiRomanizer.Mode.CASUAL))
@@ -137,5 +140,72 @@ class GujaratiRomanizerTest {
         assertEquals("ઋષિ", GujaratiRomanizer.getOrthographyCorrection("રુષિ")?.suggested)
         assertTrue(GujaratiRomanizer.getOrthographySuggestions("શૃ").contains("શૃંગાર"))
         assertTrue(GujaratiRomanizer.getOrthographySuggestions("દ્વા").contains("દ્વારકા"))
+    }
+
+    @Test
+    fun analyzeBuffer_returnsSpellCheckStatusAndThreeSlotSuggestions() {
+        val idle = GujaratiRomanizer.analyzeBuffer("", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.VALID, idle.status)
+        assertEquals(3, idle.suggestions.size)
+        assertEquals("kem", idle.suggestions[0].commitText)
+
+        val validWord = GujaratiRomanizer.analyzeBuffer("પરીક્ષા", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.VALID, validWord.status)
+        assertEquals("pariksha", validWord.roman)
+        assertTrue(validWord.suggestions.isNotEmpty() && validWord.suggestions.size <= 3)
+
+        val typoPariksha = GujaratiRomanizer.analyzeBuffer("પરિક્ષા", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.CORRECTION_AVAILABLE, typoPariksha.status)
+        assertEquals("pariksha", typoPariksha.suggestions[0].commitText)
+        assertTrue(typoPariksha.suggestions[0].isCorrection)
+
+        val typoFuture = GujaratiRomanizer.analyzeBuffer("ફિયુચર", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.CORRECTION_AVAILABLE, typoFuture.status)
+        assertEquals("future", typoFuture.suggestions[0].commitText)
+        assertEquals("ફ્યુચર", typoFuture.correction?.suggested)
+
+        val custom = GujaratiRomanizer.analyzeBuffer(
+            "ફિયુચર",
+            GujaratiRomanizer.Mode.CASUAL,
+            mapOf("ફિયુચર" to "future2")
+        )
+        assertEquals(GujaratiRomanizer.SpellStatus.CUSTOM, custom.status)
+        assertEquals("future2", custom.roman)
+        assertEquals("future2", custom.suggestions[0].commitText)
+
+        val dwarkaPrefix = GujaratiRomanizer.analyzeBuffer("દ્વા", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(dwarkaPrefix.suggestions.any { it.commitText == "dwarka" })
+
+        val shruPrefix = GujaratiRomanizer.analyzeBuffer("શૃ", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(shruPrefix.suggestions.any { it.commitText == "shringar" })
+
+        val rushiPrefix = GujaratiRomanizer.analyzeBuffer("ઋ", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(rushiPrefix.suggestions.any { it.commitText == "rushi" })
+        assertTrue(rushiPrefix.suggestions.size <= 3)
+
+        assertTrue(KeyboardMediaCatalog.emojis.isNotEmpty())
+        assertTrue(KeyboardMediaCatalog.stickers.isNotEmpty())
+    }
+
+    @Test
+    fun hindiRomanizer_handlesSchwaDeletionConjunctsAndSuggestions() {
+        assertEquals("namaste", HindiRomanizer.romanizeWord("नमस्ते", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("kaise", HindiRomanizer.romanizeWord("कैसे", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("dwarka", HindiRomanizer.romanizeWord("द्वारका", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("shringar", HindiRomanizer.romanizeWord("श्रृंगार", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("pariksha", HindiRomanizer.romanizeWord("परीक्षा", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("namaste dost", HindiRomanizer.romanizeText("नमस्ते दोस्त", GujaratiRomanizer.Mode.CASUAL))
+
+        val hiTypo = HindiRomanizer.analyzeBuffer("परिक्षा", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.CORRECTION_AVAILABLE, hiTypo.status)
+        assertEquals("pariksha", hiTypo.suggestions[0].commitText)
+
+        val hiCustom = HindiRomanizer.analyzeBuffer(
+            "नमस्ते",
+            GujaratiRomanizer.Mode.CASUAL,
+            mapOf("नमस्ते" to "namastey")
+        )
+        assertEquals(GujaratiRomanizer.SpellStatus.CUSTOM, hiCustom.status)
+        assertEquals("namastey", hiCustom.roman)
     }
 }

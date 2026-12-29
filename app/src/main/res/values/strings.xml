@@ -17,7 +17,7 @@
     <string name="step_2_done">Active</string>
 
     <string name="test_box_title">Try It Here</string>
-    <string name="test_box_hint">Tap here and type કેમ છો using KemCho keyboard…</string>
+    <string name="test_box_hint">Type કેમ છો here…</string>
 
     <string name="settings_title">Keyboard Settings</string>
     <string name="setting_mode_title">Default Spelling Mode</string>
@@ -39,7 +39,7 @@
     <string name="delete">Delete</string>
     <string name="empty_custom_dict">No custom overrides yet. Tap \"Add Word\" to add one.</string>
 
-    <string name="space_label">Gujarati → Gujlish</string>
+    <string name="space_label">Gujarati → EN</string>
     <string name="preview_placeholder">Tap Gujarati keys…</string>
     <string name="cd_backspace">Backspace</string>
     <string name="cd_enter">Enter or Send</string>
@@ -47,4 +47,58 @@
     <string name="cd_globe">Switch keyboard</string>
     <string name="cd_edit">Edit</string>
     <string name="cd_delete">Delete</string>
+    <string name="cd_mic">Gujarati voice typing</string>
+    <string name="voice_listening">Listening (Gujarati)…</string>
+    <string name="voice_perm_title">Voice Typing Microphone</string>
+    <string name="voice_perm_desc">Allow mic access to speak Gujarati and convert it to English letters.</string>
+    <string name="voice_perm_grant">Allow Mic</string>
+    <string name="voice_perm_enabled">Ready</string>
+    <string name="voice_perm_needed">Open KemCho app and tap \"Allow Mic\" for voice typing.</string>
+    <string name="voice_unavailable">Voice recognition is not available on this device.</string>
+
+    <string name="lang_en">EN</string>
+    <string name="lang_gu">ગુ</string>
+    <string name="space_label_en">English</string>
+    <string name="english_mode_label">English (QWERTY)</string>
+    <string name="english_sym_label">?123</string>
+    <string name="english_abc_label">ABC</string>
+    <string name="gujarati_abc_label">કખગ</string>
+    <string name="cd_emoji">Emojis and Gujarati stickers</string>
+    <string name="cd_lang_toggle">Switch between Gujarati and English layout</string>
+    <string name="tab_emojis">Emojis</string>
+    <string name="tab_stickers">Stickers</string>
+    <string name="spell_ok">OK</string>
+    <string name="spell_custom">Custom</string>
+    <string name="spell_fix">Fix</string>
+    <string name="version_format">Version %1$s (%2$d)</string>
+
+    <string name="lang_hi">हि</string>
+    <string name="space_label_hi">Hindi → EN</string>
+    <string name="preview_placeholder_hi">Tap Hindi keys…</string>
+    <string name="hindi_abc_label">कखग</string>
+    <string name="tab_gifs">GIFs</string>
+    <string name="gifs_no_feed">Add a public HTTPS GIF/Sticker JSON feed URL in the KemCho app to load online media.</string>
+    <string name="gifs_offline">You are offline. Use Emojis or offline Stickers.</string>
+    <string name="gifs_loading">Loading online media…</string>
+    <string name="gifs_empty">No GIFs matched this filter.</string>
+    <string name="gifs_open_stickers">Browse Stickers</string>
+    <string name="gifs_sending">Sending…</string>
+
+    <string name="lang_packs_title">Language Modules</string>
+    <string name="lang_packs_desc">Switch between installed languages directly on the keyboard. Download optional HTTPS JSON word packs to expand any module.</string>
+    <string name="lang_gu_title">Gujarati (ગુજરાતી → Gujlish)</string>
+    <string name="lang_gu_desc">Primary offline engine · 950+ words built in</string>
+    <string name="lang_hi_title">Hindi (हिन्दी → Hinglish)</string>
+    <string name="lang_hi_desc">Offline Devanagari engine with schwa deletion &amp; conjuncts</string>
+    <string name="lang_en_title">English (QWERTY)</string>
+    <string name="lang_en_desc">Direct plain English layout with symbols &amp; number row</string>
+    <string name="pack_url_hint">Optional HTTPS pack JSON URL</string>
+    <string name="pack_download">Download Pack</string>
+    <string name="pack_extra_count">%1$d extra pack words loaded</string>
+
+    <string name="media_feed_title">Online Stickers &amp; GIFs Feed</string>
+    <string name="media_feed_desc">Optional public HTTPS JSON URL returning GIF/sticker items (title, url, type). Leave blank to stay 100% offline.</string>
+    <string name="media_feed_hint">https://example.com/stickers.json</string>
+    <string name="media_feed_saved">Feed URL saved</string>
+    <string name="media_feed_cleared">Feed URL cleared (offline mode)</string>
 </resources>

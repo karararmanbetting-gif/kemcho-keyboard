@@ -8,11 +8,12 @@ android {
     compileSdk = 34
 
     defaultConfig {
+        val ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         applicationId = "com.kemcho.keyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = ciRunNumber?.let { 100 + it } ?: 2
+        versionName = ciRunNumber?.let { "1.1.$it" } ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
