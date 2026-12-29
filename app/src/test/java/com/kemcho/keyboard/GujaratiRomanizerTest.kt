@@ -37,18 +37,53 @@ class GujaratiRomanizerTest {
     }
 
     @Test
-    fun medialAndFinalSchwaDeletion() {
+    fun realWorldChatSentence_zeroAwkwardSchwas() {
+        assertEquals(
+            "aama ketli badhi vaato che",
+            GujaratiRomanizer.romanizeText("આમાં કેટલી બધી વાતો છે", GujaratiRomanizer.Mode.CASUAL)
+        )
+        assertEquals(
+            "aane sarkhu karo",
+            GujaratiRomanizer.romanizeText("આને સરખું કરો", GujaratiRomanizer.Mode.CASUAL)
+        )
+        assertEquals(
+            "taklif na lo, hamesha khush raho",
+            GujaratiRomanizer.romanizeText("તકલીફ ના લો, હંમેશા ખુશ રહો", GujaratiRomanizer.Mode.CASUAL)
+        )
+    }
+
+    @Test
+    fun medialAndFinalSchwaDeletion_dictionaryAndAlgorithmic() {
         assertEquals("karvu", GujaratiRomanizer.romanizeWord("કરવું", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("karva", GujaratiRomanizer.romanizeWord("કરવા", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("samajvu", GujaratiRomanizer.romanizeWord("સમજવું", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("bolvu", GujaratiRomanizer.romanizeWord("બોલવું", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("hamna", GujaratiRomanizer.romanizeWord("હમણાં", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("tame", GujaratiRomanizer.romanizeWord("તમે", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("sarkhu", GujaratiRomanizer.romanizeWord("સરખું", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("gamtu", GujaratiRomanizer.romanizeWord("ગમતું", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("padshe", GujaratiRomanizer.romanizeWord("પડશે", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("athvadiyu", GujaratiRomanizer.romanizeWord("અઠવાડિયું", GujaratiRomanizer.Mode.CASUAL))
+        // Pure algorithmic words not in dictionary
+        assertEquals("chamakti", GujaratiRomanizer.romanizeWord("ચમકતી", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("dhamki", GujaratiRomanizer.romanizeWord("ધમકી", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("atakvu", GujaratiRomanizer.romanizeWord("અટકવું", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("namrata", GujaratiRomanizer.romanizeWord("નમ્રતા", GujaratiRomanizer.Mode.CASUAL))
+    }
+
+    @Test
+    fun clusterEndingsAndConjuncts() {
+        assertEquals("lagna", GujaratiRomanizer.romanizeWord("લગ્ન", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("mitra", GujaratiRomanizer.romanizeWord("મિત્ર", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("shubhechha", GujaratiRomanizer.romanizeWord("શુભેચ્છા", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("dukh", GujaratiRomanizer.romanizeWord("દુઃખ", GujaratiRomanizer.Mode.CASUAL))
     }
 
     @Test
     fun contextAwareAnusvara() {
         assertEquals("sambandh", GujaratiRomanizer.romanizeWord("સંબંધ", GujaratiRomanizer.Mode.CASUAL))
         assertEquals("chinta", GujaratiRomanizer.romanizeWord("ચિંતા", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("hamesha", GujaratiRomanizer.romanizeWord("હંમેશા", GujaratiRomanizer.Mode.CASUAL))
     }
 
     @Test
@@ -61,8 +96,10 @@ class GujaratiRomanizerTest {
     }
 
     @Test
-    fun alternatesProvideOppositeStyleChip() {
+    fun alternatesProvideOppositeStyleAndChatVariants() {
         val alts = GujaratiRomanizer.getAlternates("છો", "cho", GujaratiRomanizer.Mode.CASUAL)
         assertTrue(alts.contains("chho"))
+        val bahuAlts = GujaratiRomanizer.getAlternates("બહુ", "bahu", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(bahuAlts.contains("bau"))
     }
 }

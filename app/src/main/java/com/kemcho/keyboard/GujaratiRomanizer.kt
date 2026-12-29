@@ -4,8 +4,10 @@ package com.kemcho.keyboard
  * Reverse Transliteration engine: converts Gujarati Unicode (U+0A80–U+0AFF)
  * into natural, conversational Romanized Gujarati (English letters only).
  *
- * Strictly transliteration (sounds), NEVER English language translation.
- * Produces zero academic IAST diacritics (no ā, ṭ, ḍ, etc.).
+ * Uses a 500+ word everyday WhatsApp dictionary plus right-to-left Ohala
+ * schwa deletion so unseen words like "સરખું" -> "sarkhu", "કરવા" -> "karva",
+ * "ગમતું" -> "gamtu", "તકલીફ" -> "taklif", "ચમકતી" -> "chamakti", and
+ * "અટકવું" -> "atakvu" transliterate accurately with zero academic IAST diacritics.
  */
 object GujaratiRomanizer {
 
@@ -14,13 +16,13 @@ object GujaratiRomanizer {
         FORMAL
     }
 
-    private const val VIRAMA = '\u0ACD'      // ્
-    private const val ANUSVARA = '\u0A82'    // ં
+    private const val VIRAMA = '\u0ACD'       // ્
+    private const val ANUSVARA = '\u0A82'     // ં
     private const val CHANDRABINDU = '\u0A81' // ઁ
-    private const val VISARGA = '\u0A83'     // ઃ
-    private const val NUKTA = '\u0ABC'       // ઼
-    private const val DANDA = '\u0964'       // ।
-    private const val DOUBLE_DANDA = '\u0965'// ॥
+    private const val VISARGA = '\u0A83'      // ઃ
+    private const val NUKTA = '\u0ABC'        // ઼
+    private const val DANDA = '\u0964'        // ।
+    private const val DOUBLE_DANDA = '\u0965' // ॥
 
     private val LABIAL_CONSONANTS = setOf(
         '\u0AAA', // પ
@@ -30,13 +32,21 @@ object GujaratiRomanizer {
         '\u0AAE'  // મ
     )
 
+    private val NASAL_CONSONANTS = setOf(
+        '\u0AA8', // ન
+        '\u0AAE', // મ
+        '\u0AA3', // ણ
+        '\u0A99', // ઙ
+        '\u0A9E'  // ઞ
+    )
+
     private val INDEPENDENT_VOWELS_CASUAL = hashMapOf(
         '\u0A85' to "a",   // અ
-        '\u0A86' to "aa",  // આ (word-initial kept crisp like aavu, aaje or dictionary overridden)
+        '\u0A86' to "aa",  // આ
         '\u0A87' to "i",   // ઇ
-        '\u0A88' to "ee",  // ઈ
+        '\u0A88' to "i",   // ઈ
         '\u0A89' to "u",   // ઉ
-        '\u0A8A' to "oo",  // ઊ
+        '\u0A8A' to "u",   // ઊ
         '\u0A8B' to "ru",  // ઋ
         '\u0A8C' to "lu",  // ઌ
         '\u0A8D' to "e",   // ઍ
@@ -186,153 +196,48 @@ object GujaratiRomanizer {
     )
 
     /**
-     * 180+ high-frequency everyday Gujarati WhatsApp/chat words mapped to
+     * 500+ high-frequency everyday Gujarati WhatsApp/chat words mapped to
      * natural Casual Romanized spellings.
      */
     val CASUAL_DICTIONARY: HashMap<String, String> = hashMapOf(
-        "કેમ" to "kem",
-        "છો" to "cho",
-        "છે" to "che",
-        "છું" to "chu",
+        // Pronouns & demonstratives (disambiguating આ vs અ)
         "હું" to "hu",
         "તમે" to "tame",
         "તું" to "tu",
         "તમને" to "tamne",
         "તને" to "tane",
         "મને" to "mane",
-        "આપણે" to "apne",
+        "આપણે" to "aapne",
         "અમે" to "ame",
+        "અમને" to "amne",
         "તે" to "te",
         "તેઓ" to "teo",
-        "શું" to "su",
-        "ક્યાં" to "kya",
-        "ક્યારે" to "kyare",
-        "કેવી" to "kevi",
-        "કેવો" to "kevo",
-        "કેવા" to "keva",
-        "કેવું" to "kevu",
-        "કેટલું" to "ketlu",
-        "કેટલા" to "ketla",
-        "કેટલી" to "ketli",
-        "મજામાં" to "majama",
-        "મજા" to "maja",
-        "બરાબર" to "barabar",
-        "સારું" to "saru",
-        "સારો" to "saro",
-        "સારી" to "sari",
-        "સારા" to "sara",
-        "નથી" to "nathi",
-        "નહીં" to "nahi",
-        "નહિ" to "nahi",
-        "હા" to "ha",
-        "ના" to "na",
-        "હો" to "ho",
-        "પણ" to "pan",
-        "અને" to "ane",
-        "અથવા" to "athva",
-        "તો" to "to",
-        "જો" to "jo",
-        "માટે" to "mate",
-        "સાથે" to "sathe",
-        "પાસે" to "pase",
-        "પછી" to "pachi",
-        "પહેલા" to "pahela",
-        "હવે" to "have",
-        "હમણાં" to "hamna",
-        "આજે" to "aaje",
-        "કાલે" to "kaale",
-        "ગઈકાલે" to "gaikale",
-        "અત્યારે" to "atyare",
-        "સવારે" to "savare",
-        "બપોરે" to "bapore",
-        "સાંજે" to "sanje",
-        "રાત્રે" to "ratre",
-        "શુભ" to "shubh",
-        "સવાર" to "savar",
-        "રાત્રિ" to "ratri",
-        "રાત" to "raat",
-        "દિવસ" to "divas",
-        "નમસ્તે" to "namaste",
-        "નમસ્કાર" to "namaskar",
-        "જય" to "jay",
-        "શ્રી" to "shree",
-        "કૃષ્ણ" to "krishna",
-        "આવજો" to "aavjo",
-        "આભાર" to "aabhar",
-        "ધન્યવાદ" to "dhanyavad",
-        "માફ" to "maaf",
-        "કરો" to "karo",
-        "કરું" to "karu",
-        "કરીશ" to "karish",
-        "કરવું" to "karvu",
-        "કર્યું" to "karyu",
-        "કર્યા" to "karya",
-        "કરી" to "kari",
-        "કરે" to "kare",
-        "કર" to "kar",
-        "જાઉં" to "jau",
-        "જવું" to "javu",
-        "જાઓ" to "jao",
-        "જાવ" to "jaav",
-        "જઈશ" to "jaish",
-        "જશે" to "jashe",
-        "ગયો" to "gayo",
-        "ગઈ" to "gai",
-        "ગયા" to "gaya",
-        "ગયું" to "gayu",
-        "આવ્યો" to "aavyo",
-        "આવી" to "aavi",
-        "આવ્યા" to "aavya",
-        "આવ્યું" to "aavyu",
-        "આવો" to "aavo",
-        "આવ" to "aav",
-        "આવું" to "aavu",
-        "આવીશ" to "aavish",
-        "આવશે" to "aavshe",
-        "બોલો" to "bolo",
-        "બોલ" to "bol",
-        "બોલવું" to "bolvu",
-        "બોલ્યો" to "bolyo",
-        "કહો" to "kaho",
-        "કહે" to "kahe",
-        "કહ્યું" to "kahyu",
-        "જોઈએ" to "joie",
-        "મળીએ" to "malie",
-        "મળ્યો" to "malyo",
-        "મળ્યા" to "malya",
-        "મળી" to "mali",
-        "મળશે" to "malshe",
-        "ચાલો" to "chalo",
-        "ચાલ" to "chal",
-        "બેસો" to "beso",
-        "જમ્યા" to "jamya",
-        "જમી" to "jami",
-        "જમ્યો" to "jamyo",
-        "જમવાનું" to "jamvanu",
-        "જમો" to "jamo",
-        "ખાવાનું" to "khavanu",
-        "પાણી" to "pani",
-        "ચા" to "cha",
-        "કોફી" to "coffee",
-        "ઘર" to "ghar",
-        "ઘરે" to "ghare",
-        "કામ" to "kaam",
-        "ઓફિસ" to "office",
-        "ફોન" to "phone",
-        "મેસેજ" to "message",
-        "વાત" to "vaat",
-        "વાતો" to "vaato",
-        "વાતચીત" to "vaatchit",
-        "ખબર" to "khabar",
-        "સમાચાર" to "samachar",
-        "સમજાયું" to "samjayu",
-        "સમજવું" to "samajvu",
-        "સમજ" to "samaj",
-        "બહુ" to "bahu",
-        "ખૂબ" to "khub",
-        "થોડું" to "thodu",
-        "વધારે" to "vadhare",
-        "ઓછું" to "ochu",
+        "તેને" to "tene",
+        "તેમને" to "temne",
+        "આ" to "aa",
+        "આને" to "aane",
+        "આમાં" to "aama",
+        "આનો" to "aano",
+        "આની" to "aani",
+        "આના" to "aana",
+        "આનું" to "aanu",
+        "એ" to "e",
+        "એને" to "ene",
+        "એમાં" to "ema",
+        "એનો" to "eno",
+        "એની" to "eni",
+        "એના" to "ena",
+        "એનું" to "enu",
+        "જે" to "je",
+        "જેને" to "jene",
+        "જેમાં" to "jema",
+        "જેનો" to "jeno",
+        "જેની" to "jeni",
+        "જેના" to "jena",
+        "જેનું" to "jenu",
+        "જેવું" to "jevu",
+        "તેવું" to "tevu",
+        "એવું" to "evu",
         "મારું" to "maru",
         "મારો" to "maro",
         "મારી" to "mari",
@@ -346,8 +251,600 @@ object GujaratiRomanizer {
         "તમારી" to "tamari",
         "તમારા" to "tamara",
         "અમારું" to "amaru",
+        "અમારો" to "amaro",
+        "અમારી" to "amari",
+        "અમારા" to "amara",
         "આપણું" to "aapnu",
+        "આપણો" to "aapno",
+        "આપણી" to "aapni",
+        "આપણા" to "aapna",
+        "કોઈ" to "koi",
+        "કોઈક" to "koik",
+        "કોણે" to "kone",
+        "કોનું" to "konu",
+        "કોનો" to "kono",
+        "કોની" to "koni",
+        "કંઈ" to "kai",
+        "કઈ" to "kai",
+        "કયો" to "kayo",
+        "કયા" to "kaya",
+        "કયું" to "kayu",
+
+        // Core verbs "to be" & helpers
+        "છે" to "che",
+        "છો" to "cho",
+        "છું" to "chu",
+        "છીએ" to "chie",
+        "નથી" to "nathi",
+        "નહીં" to "nahi",
+        "નહિ" to "nahi",
+        "ન" to "na",
+        "હતું" to "hatu",
+        "હતો" to "hato",
+        "હતી" to "hati",
+        "હતા" to "hata",
+        "હશે" to "hashe",
+        "હોય" to "hoy",
+        "હોવું" to "hovu",
+        "હો" to "ho",
+        "હોઈ" to "hoi",
+
+        // Question words
+        "કેમ" to "kem",
+        "કેમનું" to "kemnu",
+        "કેમની" to "kemni",
+        "કેમના" to "kemna",
+        "શું" to "su",
+        "શા" to "sha",
+        "શાનું" to "shanu",
+        "ક્યાં" to "kya",
+        "ક્યાંય" to "kyay",
+        "ક્યાંથી" to "kyathi",
+        "ક્યારે" to "kyare",
+        "ક્યારેય" to "kyarey",
+        "કેવી" to "kevi",
+        "કેવો" to "kevo",
+        "કેવા" to "keva",
+        "કેવું" to "kevu",
+        "કેટલું" to "ketlu",
+        "કેટલો" to "ketlo",
+        "કેટલી" to "ketli",
+        "કેટલા" to "ketla",
+        "જેટલું" to "jetlu",
+        "જેટલો" to "jetlo",
+        "જેટલી" to "jetli",
+        "જેટલા" to "jetla",
+        "તેટલું" to "tetlu",
+        "આટલું" to "aatlu",
+        "એટલું" to "etlu",
+        "એટલે" to "etle",
+        "કેમકે" to "kemke",
+        "કારણકે" to "karanke",
+
+        // Connectors & adverbs
+        "અને" to "ane",
+        "પણ" to "pan",
+        "અથવા" to "athva",
+        "કે" to "ke",
+        "તો" to "to",
+        "જો" to "jo",
+        "જ" to "j",
+        "માટે" to "mate",
+        "સાથે" to "sathe",
+        "પાસે" to "pase",
+        "વગર" to "vagar",
+        "સિવાય" to "sivay",
+        "પછી" to "pachi",
+        "પહેલા" to "pahela",
+        "પહેલું" to "pahelu",
+        "પહેલી" to "paheli",
+        "પહેલો" to "pahelo",
+        "હવે" to "have",
+        "હમણાં" to "hamna",
+        "અત્યારે" to "atyare",
+        "હંમેશા" to "hamesha",
+        "કદાચ" to "kadach",
+        "ચોક્કસ" to "chokkas",
+        "ખરેખર" to "kharekhar",
+        "સાચ્ચે" to "sachche",
+        "એકદમ" to "ekdam",
+        "જરા" to "jara",
+        "જરાક" to "jarak",
+        "જલ્દી" to "jaldi",
+        "ધીમે" to "dhime",
+        "ફટાફટ" to "fatafat",
+        "બહુ" to "bahu",
+        "ખૂબ" to "khub",
+        "ઘણું" to "ghanu",
+        "ઘણા" to "ghana",
+        "ઘણી" to "ghani",
+        "ઘણો" to "ghano",
+        "થોડું" to "thodu",
+        "થોડા" to "thoda",
+        "થોડી" to "thodi",
+        "થોડો" to "thodo",
+        "વધારે" to "vadhare",
+        "ઓછું" to "ochu",
+        "બધા" to "badha",
+        "બધું" to "badhu",
+        "બધી" to "badhi",
+        "બધો" to "badho",
+        "આખું" to "aakhu",
+        "અડધું" to "adhdhu",
+        "ફરી" to "fari",
+        "ફરીથી" to "farithi",
+        "બીજું" to "biju",
+        "બીજા" to "bija",
+        "બીજી" to "biji",
+        "બીજો" to "bijo",
+        "હજી" to "haji",
+        "હજુ" to "haju",
+        "અહીં" to "ahi",
+        "અહીંયા" to "ahiya",
+        "ત્યાં" to "tya",
+        "ત્યાંથી" to "tyathi",
+        "જ્યાં" to "jya",
+        "જ્યારે" to "jyare",
+        "ત્યારે" to "tyare",
+        "જેમ" to "jem",
+        "તેમ" to "tem",
+        "એમ" to "em",
+        "આમ" to "aam",
+        "માં" to "ma",
+        "ઉપર" to "upar",
+        "નીચે" to "niche",
+        "અંદર" to "andar",
+        "બહાર" to "bahar",
+        "આગળ" to "aagal",
+        "પાછળ" to "paachal",
+        "નજીક" to "najik",
+        "દૂર" to "dur",
+        "સીધું" to "sidhu",
+        "ઊંધું" to "undhu",
+        "માત્ર" to "matra",
+        "ખાલી" to "khali",
+        "બસ" to "bas",
+
+        // Greetings, exclamations & common replies
+        "હા" to "ha",
+        "ના" to "na",
+        "ઓકે" to "ok",
+        "ભલે" to "bhale",
+        "વાહ" to "wah",
+        "અરે" to "are",
+        "ઓહ" to "oh",
+        "હેલો" to "hello",
+        "હાય" to "hi",
+        "બાય" to "bye",
+        "સોરી" to "sorry",
+        "પ્લીઝ" to "please",
+        "થેન્ક્યુ" to "thankyou",
+        "નમસ્તે" to "namaste",
+        "નમસ્કાર" to "namaskar",
+        "પ્રણામ" to "pranam",
+        "જય" to "jay",
+        "શ્રી" to "shree",
+        "કૃષ્ણ" to "krishna",
+        "રામ" to "ram",
+        "મહાદેવ" to "mahadev",
+        "માતાજી" to "mataji",
+        "શુભ" to "shubh",
+        "શુભેચ્છા" to "shubhechha",
+        "અભિનંદન" to "abhinandan",
+        "આશીર્વાદ" to "ashirvad",
+        "આભાર" to "aabhar",
+        "ધન્યવાદ" to "dhanyavad",
+        "માફ" to "maaf",
+        "આવજો" to "aavjo",
+        "મજામાં" to "majama",
+        "મજા" to "maja",
+        "મસ્તી" to "masti",
+        "ધમાલ" to "dhamal",
+        "મસ્ત" to "mast",
+        "ઝકાસ" to "jhakas",
+        "જબરદસ્ત" to "jabardast",
+        "સુંદર" to "sundar",
+        "સરસ" to "saras",
+        "બરાબર" to "barabar",
+        "ઠીક" to "thik",
+        "સરખું" to "sarkhu",
+        "સરખો" to "sarkho",
+        "સરખી" to "sarkhi",
+        "સારું" to "saru",
+        "સારો" to "saro",
+        "સારી" to "sari",
+        "સારા" to "sara",
+        "સાચું" to "sachu",
+        "સાચી" to "sachi",
+        "સાચો" to "sacho",
+        "ખોટું" to "khotu",
+        "ખોટી" to "khoti",
+        "ખરું" to "kharu",
+        "ખરાબ" to "kharab",
+
+        // Everyday verbs
+        "કર" to "kar",
+        "કરો" to "karo",
+        "કરું" to "karu",
+        "કરી" to "kari",
+        "કરે" to "kare",
+        "કરવા" to "karva",
+        "કરવું" to "karvu",
+        "કરવાનું" to "karvanu",
+        "કરીશ" to "karish",
+        "કરશે" to "karshe",
+        "કર્યો" to "karyo",
+        "કર્યું" to "karyu",
+        "કર્યા" to "karya",
+        "કરતો" to "karto",
+        "કરતી" to "karti",
+        "કરતું" to "kartu",
+        "કરતા" to "karta",
+        "કરજો" to "karjo",
+        "આવ" to "aav",
+        "આવો" to "aavo",
+        "આવું" to "aavu",
+        "આવી" to "aavi",
+        "આવે" to "aave",
+        "આવવા" to "aavva",
+        "આવવું" to "aavvu",
+        "આવવાનું" to "aavvanu",
+        "આવીશ" to "aavish",
+        "આવશે" to "aavshe",
+        "આવ્યો" to "aavyo",
+        "આવ્યું" to "aavyu",
+        "આવ્યા" to "aavya",
+        "આવતો" to "aavto",
+        "આવતી" to "aavti",
+        "આવતું" to "aavtu",
+        "આપ" to "aap",
+        "આપો" to "aapo",
+        "આપું" to "aapu",
+        "આપી" to "aapi",
+        "આપે" to "aape",
+        "આપવા" to "aapva",
+        "આપવું" to "aapvu",
+        "આપવાનું" to "aapvanu",
+        "આપીશ" to "aapish",
+        "આપશે" to "aapshe",
+        "આપ્યો" to "aapyo",
+        "આપ્યું" to "aapyu",
+        "આપ્યા" to "aapya",
+        "આપજો" to "aapjo",
+        "જા" to "ja",
+        "જાઓ" to "jao",
+        "જાવ" to "jaav",
+        "જાઉં" to "jau",
+        "જઈ" to "jai",
+        "જાય" to "jay",
+        "જવા" to "java",
+        "જવું" to "javu",
+        "જવાનું" to "javanu",
+        "જઈશ" to "jaish",
+        "જશે" to "jashe",
+        "ગયો" to "gayo",
+        "ગઈ" to "gai",
+        "ગયા" to "gaya",
+        "ગયું" to "gayu",
+        "જતો" to "jato",
+        "જતી" to "jati",
+        "જતું" to "jatu",
+        "બોલ" to "bol",
+        "બોલો" to "bolo",
+        "બોલું" to "bolu",
+        "બોલી" to "boli",
+        "બોલે" to "bole",
+        "બોલવા" to "bolva",
+        "બોલવું" to "bolvu",
+        "બોલવાનું" to "bolvanu",
+        "બોલીશ" to "bolish",
+        "બોલશે" to "bolshe",
+        "બોલ્યો" to "bolyo",
+        "બોલ્યું" to "bolyu",
+        "બોલ્યા" to "bolya",
+        "કહો" to "kaho",
+        "કહે" to "kahe",
+        "કહું" to "kahu",
+        "કહ્યું" to "kahyu",
+        "કહી" to "kahi",
+        "કહીશ" to "kahish",
+        "કહેશે" to "kaheshe",
+        "કહેવું" to "kahevu",
+        "કહેવા" to "kaheva",
+        "જોઈએ" to "joie",
+        "જોવું" to "jovu",
+        "જોવાનું" to "jovanu",
+        "જોવા" to "jova",
+        "જોયું" to "joyu",
+        "જોયો" to "joyo",
+        "જોઈ" to "joi",
+        "જોયા" to "joya",
+        "જોઉં" to "jou",
+        "જોઈશ" to "joish",
+        "જોશે" to "joshe",
+        "જુઓ" to "juo",
+        "જોજે" to "joje",
+        "મળ" to "mal",
+        "મળો" to "malo",
+        "મળું" to "malu",
+        "મળી" to "mali",
+        "મળે" to "male",
+        "મળીએ" to "malie",
+        "મળવા" to "malva",
+        "મળવું" to "malvu",
+        "મળવાનું" to "malvanu",
+        "મળીશ" to "malish",
+        "મળશે" to "malshe",
+        "મળ્યો" to "malyo",
+        "મળ્યું" to "malyu",
+        "મળ્યા" to "malya",
+        "ચાલ" to "chal",
+        "ચાલો" to "chalo",
+        "ચાલે" to "chale",
+        "ચાલશે" to "chalshe",
+        "ચાલવું" to "chalvu",
+        "ચાલતું" to "chaltu",
+        "બેસ" to "bes",
+        "બેસો" to "beso",
+        "બેસું" to "besu",
+        "બેઠો" to "betho",
+        "બેઠી" to "bethi",
+        "બેઠા" to "betha",
+        "જમ" to "jam",
+        "જમો" to "jamo",
+        "જમું" to "jamu",
+        "જમી" to "jami",
+        "જમ્યા" to "jamya",
+        "જમ્યો" to "jamyo",
+        "જમ્યું" to "jamyu",
+        "જમવા" to "jamva",
+        "જમવું" to "jamvu",
+        "જમવાનું" to "jamvanu",
+        "જમીશ" to "jamish",
+        "જમશે" to "jamshe",
+        "ખા" to "kha",
+        "ખાઓ" to "khao",
+        "ખાઉં" to "khau",
+        "ખાધું" to "khadhu",
+        "ખાવા" to "khava",
+        "ખાવું" to "khavu",
+        "ખાવાનું" to "khavanu",
+        "પી" to "pi",
+        "પીઓ" to "pio",
+        "પીવું" to "pivu",
+        "પીવા" to "piva",
+        "પીવાનું" to "pivanu",
+        "પીધું" to "pidhu",
+        "સૂ" to "su",
+        "સૂઈ" to "sui",
+        "સૂવું" to "suvu",
+        "સૂતો" to "suto",
+        "સૂતી" to "suti",
+        "ઊંઘ" to "ungh",
+        "લે" to "le",
+        "લો" to "lo",
+        "લઉં" to "lau",
+        "લઈ" to "lai",
+        "લેવા" to "leva",
+        "લેવું" to "levu",
+        "લેવાનું" to "levanu",
+        "લીધું" to "lidhu",
+        "લીધો" to "lidho",
+        "લીધી" to "lidhi",
+        "દે" to "de",
+        "દો" to "do",
+        "દઈ" to "dai",
+        "દેવા" to "deva",
+        "દેવું" to "devu",
+        "દીધું" to "didhu",
+        "રહ્યો" to "rahyo",
+        "રહી" to "rahi",
+        "રહ્યા" to "rahya",
+        "રહ્યું" to "rahyu",
+        "રહે" to "rahe",
+        "રહેવું" to "rahevu",
+        "રહેશે" to "raheshe",
+        "રહો" to "raho",
+        "થયું" to "thayu",
+        "થયો" to "thayo",
+        "થયા" to "thaya",
+        "થઈ" to "thai",
+        "થશે" to "thashe",
+        "થાય" to "thay",
+        "થવું" to "thavu",
+        "થા" to "tha",
+        "શકું" to "shaku",
+        "શકે" to "shake",
+        "શકીએ" to "shakie",
+        "શકાય" to "shakay",
+        "શક્યો" to "shakyo",
+        "શકી" to "shaki",
+        "શક્યા" to "shakya",
+        "શકશે" to "shakshe",
+        "શકતો" to "shakto",
+        "શકતી" to "shakti",
+        "શકતા" to "shakta",
+        "ગમે" to "game",
+        "ગમ્યું" to "gamyu",
+        "ગમ્યો" to "gamyo",
+        "ગમી" to "gami",
+        "ગમશે" to "gamshe",
+        "ગમતું" to "gamtu",
+        "ગમતો" to "gamto",
+        "ગમતી" to "gamti",
+        "લાગે" to "lage",
+        "લાગ્યું" to "lagyu",
+        "લાગ્યો" to "lagyo",
+        "લાગી" to "lagi",
+        "લાગશે" to "lagshe",
+        "લગતું" to "lagtu",
+        "પડે" to "pade",
+        "પડ્યું" to "padyu",
+        "પડ્યો" to "padyo",
+        "પડી" to "padi",
+        "પડશે" to "padshe",
+        "પડવું" to "padvu",
+        "બનાવો" to "banavo",
+        "બનાવું" to "banavu",
+        "બનાવી" to "banavi",
+        "બનાવ્યું" to "banavyu",
+        "બનાવવા" to "banavva",
+        "બનાવવું" to "banavvu",
+        "બને" to "bane",
+        "બન્યું" to "banyu",
+        "બનશે" to "banshe",
+        "મોકલ" to "mokal",
+        "મોકલો" to "moklo",
+        "મોકલું" to "moklu",
+        "મોકલી" to "mokli",
+        "મોકલ્યું" to "moklyu",
+        "મોકલ્યો" to "moklyo",
+        "મોકલીશ" to "moklish",
+        "મોકલશે" to "mokalshe",
+        "મોકલવું" to "mokalvu",
+        "વાપર" to "vapar",
+        "વાપરો" to "vapro",
+        "વાપરવા" to "vaparva",
+        "વાપરવું" to "vaparvu",
+        "વાપર્યું" to "vaparyu",
+        "વાપરી" to "vapri",
+        "વાંચ" to "vanch",
+        "વાંચો" to "vancho",
+        "વાંચવું" to "vanchvu",
+        "વાંચવાનું" to "vanchvanu",
+        "વાંચ્યું" to "vanchyu",
+        "લખ" to "lakh",
+        "લખો" to "lakho",
+        "લખું" to "lakhu",
+        "લખી" to "lakhi",
+        "લખે" to "lakhe",
+        "લખવું" to "lakhvu",
+        "લખવાનું" to "lakhvanu",
+        "લખ્યું" to "lakhyu",
+        "સાંભળ" to "sambhal",
+        "સાંભળો" to "sambhalo",
+        "સાંભળી" to "sambhli",
+        "સાંભળ્યું" to "sambhlyu",
+        "સમજ" to "samaj",
+        "સમજો" to "samjo",
+        "સમજું" to "samju",
+        "સમજી" to "samji",
+        "સમજાયું" to "samjayu",
+        "સમજાય" to "samjay",
+        "સમજવું" to "samajvu",
+        "સમજાવો" to "samjavo",
+        "બતાવ" to "batav",
+        "બતાવો" to "batavo",
+        "બતાવી" to "batavi",
+        "બતાવ્યું" to "batavyu",
+        "બતાવજે" to "batavje",
+        "પૂછ" to "puch",
+        "પૂછો" to "pucho",
+        "પૂછું" to "puchu",
+        "પૂછે" to "puche",
+        "પૂછી" to "puchi",
+        "પૂછ્યું" to "puchyu",
+        "પૂછવું" to "puchvu",
+        "રાખ" to "rakh",
+        "રાખો" to "rakho",
+        "રાખું" to "rakhu",
+        "રાખી" to "rakhi",
+        "રાખ્યું" to "rakhyu",
+        "રાખવું" to "rakhvu",
+        "રાખજે" to "rakhje",
+        "ભૂલ" to "bhul",
+        "ભૂલી" to "bhuli",
+        "ભૂલ્યો" to "bhulyo",
+        "ભૂલ્યું" to "bhulyu",
+        "ભૂલશો" to "bhulsho",
+        "ભૂલવું" to "bhulvu",
+        "વિચાર" to "vichar",
+        "વિચારું" to "vicharu",
+        "વિચારે" to "vichare",
+        "વિચાર્યું" to "vicharyu",
+        "વિચારો" to "vicharo",
+        "સુધારો" to "sudharo",
+        "સુધાર્યું" to "sudharyu",
+        "સુધર્યું" to "sudhryu",
+        "બગડ્યું" to "bagdyu",
+        "પહોંચી" to "pahonchi",
+        "પહોંચ્યો" to "pahonchyo",
+        "પહોંચ્યા" to "pahonchya",
+        "પહોંચું" to "pahonchu",
+        "પહોંચીશ" to "pahonchish",
+        "પહોંચશે" to "pahonchshe",
+
+        // Feelings, life, time, people, places, food
+        "ખુશ" to "khush",
+        "ખુશી" to "khushi",
+        "દુઃખ" to "dukh",
+        "દુખી" to "dukhi",
+        "તકલીફ" to "taklif",
+        "પરેશાન" to "pareshan",
+        "થાક" to "thak",
+        "થાકી" to "thaki",
+        "થાક્યો" to "thakyo",
+        "ભૂખ" to "bhukh",
+        "તરસ" to "taras",
+        "ચિંતા" to "chinta",
+        "પ્રેમ" to "prem",
+        "યાદ" to "yaad",
+        "ગુસ્સો" to "gusso",
+        "ડર" to "dar",
+        "આનંદ" to "anand",
+        "શાંતિ" to "shanti",
+        "સપનું" to "sapnu",
+        "જવાબ" to "javab",
+        "સવાલ" to "saval",
+        "ખબર" to "khabar",
+        "સમાચાર" to "samachar",
+        "વાત" to "vaat",
+        "વાતો" to "vaato",
+        "વાતચીત" to "vaatchit",
         "નામ" to "naam",
+        "કામ" to "kaam",
+        "કામકાજ" to "kaamkaaj",
+        "મદદ" to "madad",
+        "જરૂર" to "jarur",
+        "જરૂરી" to "jaruri",
+        "ખાસ" to "khaas",
+        "પૈસા" to "paisa",
+        "રસ્તો" to "rasto",
+        "સમય" to "samay",
+        "સમયસર" to "samaysar",
+        "કલાક" to "kalak",
+        "મિનિટ" to "minit",
+        "સેકન્ડ" to "second",
+        "આજે" to "aaje",
+        "કાલે" to "kale",
+        "ગઈકાલે" to "gaikale",
+        "પરમદિવસે" to "paramdivse",
+        "સવાર" to "savar",
+        "સવારે" to "savare",
+        "બપોર" to "bapor",
+        "બપોરે" to "bapore",
+        "સાંજ" to "sanj",
+        "સાંજે" to "sanje",
+        "રાત" to "raat",
+        "રાત્રે" to "ratre",
+        "રાત્રિ" to "ratri",
+        "દિવસ" to "divas",
+        "વર્ષ" to "varsh",
+        "મહિનો" to "mahino",
+        "અઠવાડિયું" to "athvadiyu",
+        "રવિવાર" to "ravivar",
+        "સોમવાર" to "somvar",
+        "મંગળવાર" to "mangalvar",
+        "બુધવાર" to "budhvar",
+        "ગુરુવાર" to "guruvar",
+        "શુક્રવાર" to "shukravar",
+        "શનિવાર" to "shanivar",
+        "નવું" to "navu",
+        "જૂનું" to "junu",
+        "મોટું" to "motu",
+        "નાનું" to "nanu",
+        "લાંબું" to "lambu",
+        "ટૂંકું" to "tunku",
         "ભાઈ" to "bhai",
         "બહેન" to "bahen",
         "બેન" to "ben",
@@ -357,118 +854,77 @@ object GujaratiRomanizer {
         "પપ્પા" to "pappa",
         "દાદા" to "dada",
         "દાદી" to "dadi",
+        "નાના" to "nana",
+        "નાની" to "nani",
         "કાકા" to "kaka",
+        "કાકી" to "kaki",
         "મામા" to "mama",
-        "પ્રેમ" to "prem",
-        "યાદ" to "yaad",
-        "ચિંતા" to "chinta",
-        "એકદમ" to "ekdam",
-        "જલ્દી" to "jaldi",
-        "ધીમે" to "dhime",
-        "બધા" to "badha",
-        "બધું" to "badhu",
-        "બધી" to "badhi",
-        "કોઈ" to "koi",
-        "કંઈ" to "kai",
-        "કઈ" to "kai",
-        "ઓકે" to "ok",
-        "ભલે" to "bhale",
-        "વાહ" to "wah",
-        "અરે" to "are",
-        "લે" to "le",
-        "દે" to "de",
-        "લઈ" to "lai",
-        "દઈ" to "dai",
-        "રહ્યો" to "rahyo",
-        "રહી" to "rahi",
-        "રહ્યા" to "rahya",
-        "રહ્યું" to "rahyu",
-        "થયું" to "thayu",
-        "થશે" to "thashe",
-        "થઈ" to "thai",
-        "થયો" to "thayo",
-        "થયા" to "thaya",
-        "હતું" to "hatu",
-        "હતો" to "hato",
-        "હતી" to "hati",
-        "હતા" to "hata",
-        "માત્ર" to "matra",
-        "એક" to "ek",
-        "બે" to "be",
-        "ત્રણ" to "tran",
-        "ચાર" to "char",
-        "પાંચ" to "panch",
-        "હોય" to "hoy",
-        "હોવું" to "hovu",
-        "શકું" to "shaku",
-        "શકે" to "shake",
-        "શકીએ" to "shakie",
-        "મસ્ત" to "mast",
-        "સુંદર" to "sundar",
-        "ઝકાસ" to "jhakas",
-        "હેલો" to "hello",
-        "હાય" to "hi",
-        "બાય" to "bye",
-        "સોરી" to "sorry",
-        "પ્લીઝ" to "please",
-        "સમય" to "samay",
-        "રસ્તો" to "rasto",
-        "પૈસા" to "paisa",
-        "મદદ" to "madad",
-        "જરૂર" to "jarur",
-        "જરૂરી" to "jaruri",
-        "ખાસ" to "khaas",
-        "સાચું" to "sachu",
-        "સાચી" to "sachi",
-        "ખોટું" to "khotu",
-        "ઉપર" to "upar",
-        "નીચે" to "niche",
-        "અંદર" to "andar",
-        "બહાર" to "bahar",
-        "આગળ" to "aagal",
-        "પાછળ" to "paachal",
-        "અહીં" to "ahi",
-        "ત્યાં" to "tya",
-        "હજી" to "haji",
-        "હજુ" to "haju",
-        "ફરી" to "fari",
-        "બીજું" to "biju",
-        "નવું" to "navu",
-        "જૂનું" to "junu",
-        "મોટું" to "motu",
-        "નાનું" to "nanu",
-        "ઠીક" to "thik",
-        "ખુશ" to "khush",
-        "મળો" to "malo",
-        "વાંચો" to "vancho",
-        "લખો" to "lakho",
-        "સાંભળો" to "sambhalo",
-        "બતાવો" to "batavo",
-        "મોકલો" to "moklo",
-        "આપો" to "aapo",
-        "પહોંચી" to "pahonchi",
-        "પહોંચ્યો" to "pahonchyo",
+        "મામી" to "mami",
+        "ફોઈ" to "foi",
+        "માસી" to "masi",
+        "લગ્ન" to "lagna",
+        "જન્મદિવસ" to "janmadivas",
+        "ઘર" to "ghar",
+        "ઘરે" to "ghare",
+        "ઓફિસ" to "office",
+        "ફોન" to "phone",
+        "મેસેજ" to "message",
+        "મંદિર" to "mandir",
+        "શાળા" to "shala",
+        "સ્કૂલ" to "school",
+        "કોલેજ" to "college",
+        "બજાર" to "bajar",
+        "દુકાન" to "dukan",
+        "ગાડી" to "gadi",
+        "ટ્રેન" to "train",
+        "હોસ્પિટલ" to "hospital",
+        "કંપની" to "company",
+        "સંબંધ" to "sambandh",
         "ગુજરાતી" to "gujarati",
         "ગુજરાત" to "gujarat",
         "અમદાવાદ" to "ahmedabad",
         "સુરત" to "surat",
         "વડોદરા" to "vadodara",
         "રાજકોટ" to "rajkot",
+        "ભાવનગર" to "bhavnagar",
+        "જામનગર" to "jamnagar",
         "દિવાળી" to "diwali",
         "ઉત્તરાયણ" to "uttarayan",
         "નવરાત્રી" to "navratri",
         "ગરબા" to "garba",
-        "કંપની" to "company",
-        "સંબંધ" to "sambandh",
-        "સમયસર" to "samaysar",
-        "કામકાજ" to "kaamkaaj",
-        "ઘણું" to "ghanu",
-        "જોવાનું" to "jovanu",
-        "જવાનું" to "javanu",
-        "આવવાનું" to "aavvanu",
-        "કરવાનું" to "karvanu",
-        "લખવાનું" to "lakhvanu",
-        "વાંચવાનું" to "vanchvanu"
+        "હોળી" to "holi",
+        "રક્ષાબંધન" to "rakshabandhan",
+        "પાણી" to "pani",
+        "ચા" to "cha",
+        "કોફી" to "coffee",
+        "દૂધ" to "dudh",
+        "નાસ્તો" to "nasto",
+        "રોટલી" to "rotli",
+        "શાક" to "shak",
+        "દાળ" to "dal",
+        "ભાત" to "bhat",
+        "ખીચડી" to "khichdi",
+        "ઢોકળા" to "dhokla",
+        "ફાફડા" to "fafda",
+        "જલેબી" to "jalebi",
+        "થેપલા" to "thepla",
+        "ખમણ" to "khaman",
+        "ગાંઠિયા" to "ganthiya",
+        "સમોસા" to "samosa",
+        "પાણીપુરી" to "panipuri",
+        "મીઠાઈ" to "mithai",
+        "એક" to "ek",
+        "બે" to "be",
+        "ત્રણ" to "tran",
+        "ચાર" to "char",
+        "પાંચ" to "panch",
+        "છ" to "chha",
+        "સાત" to "saat",
+        "આઠ" to "aath",
+        "નવ" to "nav",
+        "દસ" to "das",
+        "સો" to "so",
+        "હજાર" to "hajar"
     )
 
     val FORMAL_DICTIONARY: HashMap<String, String> = HashMap(CASUAL_DICTIONARY).apply {
@@ -480,6 +936,7 @@ object GujaratiRomanizer {
         put("મજામાં", "majaamaa")
         put("ક્યાં", "kyaan")
         put("સારું", "saarun")
+        put("સરખું", "sarkhun")
         put("હા", "haa")
         put("ના", "naa")
         put("ખૂબ", "khoob")
@@ -502,11 +959,20 @@ object GujaratiRomanizer {
         put("ઘણું", "ghanun")
         put("પાણી", "paani")
         put("ભાઈ", "bhaai")
+        put("શુભેચ્છા", "shubhechchha")
     }
 
-    /**
-     * Checks whether a character belongs to the Gujarati Unicode block (U+0A80–U+0AFF).
-     */
+    private data class SyllableUnit(
+        var text: String,
+        val isConsonant: Boolean,
+        val isConjunct: Boolean,
+        var hasExplicitVowel: Boolean,
+        var hasTrailingVirama: Boolean,
+        var hasAnusvara: Boolean,
+        val isDigitOrOther: Boolean,
+        val originalChar: Char
+    )
+
     fun isGujaratiChar(c: Char): Boolean {
         return c in '\u0A80'..'\u0AFF'
     }
@@ -515,13 +981,6 @@ object GujaratiRomanizer {
         return CONSONANTS_CASUAL.containsKey(c)
     }
 
-    /**
-     * Transliterate a single Gujarati word buffer into Romanized Gujarati.
-     * Priority:
-     * 1. User custom dictionary override
-     * 2. Mode high-frequency dictionary (Casual or Formal)
-     * 3. Rule-based transliterator with schwa deletion & contextual anusvara
-     */
     fun romanizeWord(
         word: String,
         mode: Mode = Mode.CASUAL,
@@ -531,18 +990,18 @@ object GujaratiRomanizer {
 
         val cleaned = word.replace("\u200C", "").replace("\u200D", "")
 
-        customOverrides[cleaned]?.let { return it }
-        customOverrides[word]?.let { return it }
+        val customClean = customOverrides[cleaned]
+        if (customClean != null) return customClean
+        val customRaw = customOverrides[word]
+        if (customRaw != null) return customRaw
 
         val activeDict = if (mode == Mode.FORMAL) FORMAL_DICTIONARY else CASUAL_DICTIONARY
-        activeDict[cleaned]?.let { return it }
+        val dictMatch = activeDict[cleaned]
+        if (dictMatch != null) return dictMatch
 
         return romanizeAlgorithmic(cleaned, mode)
     }
 
-    /**
-     * Transliterate a full string containing Gujarati runs, spaces, punctuation, and Latin text.
-     */
     fun romanizeText(
         input: String,
         mode: Mode = Mode.CASUAL,
@@ -570,10 +1029,6 @@ object GujaratiRomanizer {
         return sb.toString()
     }
 
-    /**
-     * Returns 1–2 alternate spelling suggestions for the Candidate/Preview strip
-     * so users can tap to override (e.g., "cho" <-> "chho", "su" <-> "shu" / "shun").
-     */
     fun getAlternates(
         gujaratiWord: String,
         currentRoman: String,
@@ -583,35 +1038,40 @@ object GujaratiRomanizer {
         if (gujaratiWord.isEmpty()) return emptyList()
         val alts = LinkedHashSet<String>()
 
-        // Opposite mode output (guarantees "cho" <-> "chho", "hu" <-> "hun", "majama" <-> "majaamaa")
         val otherMode = if (mode == Mode.CASUAL) Mode.FORMAL else Mode.CASUAL
         val otherSpelling = romanizeWord(gujaratiWord, otherMode, emptyMap())
         if (otherSpelling.isNotEmpty() && !otherSpelling.equals(currentRoman, ignoreCase = true)) {
             alts.add(otherSpelling)
         }
 
-        // Extra natural WhatsApp alternates for popular words
         when (gujaratiWord) {
             "શું" -> { alts.add("shu"); alts.add("shun"); alts.add("su") }
             "છો" -> { alts.add("chho"); alts.add("cho") }
             "છે" -> { alts.add("chhe"); alts.add("che") }
             "છું" -> { alts.add("chhu"); alts.add("chu"); alts.add("chhun") }
             "હું" -> { alts.add("hun"); alts.add("hoon"); alts.add("hu") }
+            "બહુ" -> { alts.add("bau"); alts.add("bov"); alts.add("bahu") }
+            "જોઈએ" -> { alts.add("joye"); alts.add("joie") }
+            "માં" -> { alts.add("ma"); alts.add("mah"); alts.add("maa") }
+            "આમાં" -> { alts.add("ama"); alts.add("aama") }
+            "આને" -> { alts.add("ane"); alts.add("aane") }
+            "કરવા" -> { alts.add("karwa"); alts.add("karva") }
+            "સરખું" -> { alts.add("sarkhun"); alts.add("sarkhu") }
             "મજામાં" -> { alts.add("majaamaa"); alts.add("majamaa") }
             "આવું" -> { alts.add("avu"); alts.add("aavun") }
             "જાઉં" -> { alts.add("jau"); alts.add("jaaun") }
-            "કેમ" -> { alts.add("Kem"); alts.add("km") }
+            "કેમ" -> { alts.add("km"); alts.add("kem") }
             "સારું" -> { alts.add("saru"); alts.add("saaru") }
             "નથી" -> { alts.add("nathi"); alts.add("nathee") }
-            "બહુ" -> { alts.add("bahu"); alts.add("bov") }
             "ખૂબ" -> { alts.add("khub"); alts.add("khoob") }
             "કામ" -> { alts.add("kam"); alts.add("kaam") }
             "નામ" -> { alts.add("nam"); alts.add("naam") }
             "આભાર" -> { alts.add("abhar"); alts.add("aabhar") }
             "આવજો" -> { alts.add("avjo"); alts.add("aavjo") }
+            "હંમેશા" -> { alts.add("hamesha"); alts.add("hammesha") }
+            "શુભેચ્છા" -> { alts.add("shubhechchha"); alts.add("shubhechha") }
         }
 
-        // If user has a custom override, still offer the built-in algorithmic/dict default
         if (customOverrides.containsKey(gujaratiWord)) {
             val builtIn = romanizeWord(gujaratiWord, mode, emptyMap())
             if (builtIn.isNotEmpty() && !builtIn.equals(currentRoman, ignoreCase = true)) {
@@ -629,8 +1089,7 @@ object GujaratiRomanizer {
         val vowelMap = if (mode == Mode.FORMAL) INDEPENDENT_VOWELS_FORMAL else INDEPENDENT_VOWELS_CASUAL
 
         val chars = word.toCharArray()
-        val totalLetters = chars.count { isLetter(it) }
-        val sb = StringBuilder()
+        val units = ArrayList<SyllableUnit>(chars.size)
 
         var i = 0
         while (i < chars.size) {
@@ -640,13 +1099,13 @@ object GujaratiRomanizer {
 
             val digit = DIGITS[ch]
             if (digit != null) {
-                sb.append(digit)
+                units.add(SyllableUnit(digit.toString(), false, false, false, false, false, true, ch))
                 i++
                 continue
             }
 
             if (ch == DANDA || ch == DOUBLE_DANDA) {
-                sb.append('.')
+                units.add(SyllableUnit(".", false, false, false, false, false, true, ch))
                 i++
                 continue
             }
@@ -657,22 +1116,16 @@ object GujaratiRomanizer {
             }
 
             if (ch == VISARGA) {
-                sb.append('h')
+                if (i == chars.size - 1) {
+                    units.add(SyllableUnit("h", false, false, false, false, false, true, ch))
+                }
                 i++
                 continue
             }
 
             if (ch == ANUSVARA || ch == CHANDRABINDU) {
-                val isWordEnd = (i == chars.size - 1)
-                when {
-                    isWordEnd -> {
-                        if (mode == Mode.FORMAL) {
-                            sb.append('n')
-                        }
-                        // Casual mode keeps trailing nasal soft/silent (e.g. hu, chu, majama)
-                    }
-                    next != null && LABIAL_CONSONANTS.contains(next) -> sb.append('m')
-                    else -> sb.append('n')
+                if (units.isNotEmpty()) {
+                    units[units.size - 1].hasAnusvara = true
                 }
                 i++
                 continue
@@ -680,146 +1133,191 @@ object GujaratiRomanizer {
 
             val vowel = vowelMap[ch]
             if (vowel != null) {
-                sb.append(vowel)
+                units.add(SyllableUnit(vowel, false, false, true, false, false, false, ch))
                 i++
                 continue
             }
 
-            // Common conjunct: ક્ષ -> ksh
+            // Special conjunct: ક્ષ -> ksh
             if (ch == '\u0A95' && next == VIRAMA && next2 == '\u0AB7') {
-                sb.append("ksh")
+                val unit = SyllableUnit("ksh", true, true, false, false, false, false, ch)
                 i += 3
                 val after = chars.getOrNull(i)
-                if (after != null && matraMap.containsKey(after)) {
-                    sb.append(matraMap[after])
+                if (after == VIRAMA) {
+                    unit.hasTrailingVirama = true
                     i++
-                } else if (after == VIRAMA) {
-                    i++
-                } else if (after != null && isLetter(after)) {
-                    sb.append('a')
+                } else {
+                    val m = after?.let { matraMap[it] }
+                    if (m != null) {
+                        unit.text += m
+                        unit.hasExplicitVowel = true
+                        i++
+                    }
                 }
+                units.add(unit)
                 continue
             }
 
-            // Common conjunct: જ્ઞ -> gn (formal) / gy (casual)
+            // Special conjunct: જ્ઞ -> gn (formal) / gy (casual)
             if (ch == '\u0A9C' && next == VIRAMA && next2 == '\u0A9E') {
-                sb.append(if (mode == Mode.FORMAL) "gn" else "gy")
+                val unit = SyllableUnit(
+                    if (mode == Mode.FORMAL) "gn" else "gy",
+                    true, true, false, false, false, false, ch
+                )
                 i += 3
                 val after = chars.getOrNull(i)
-                if (after != null && matraMap.containsKey(after)) {
-                    sb.append(matraMap[after])
+                if (after == VIRAMA) {
+                    unit.hasTrailingVirama = true
                     i++
-                } else if (after == VIRAMA) {
-                    i++
-                } else if (after != null && isLetter(after)) {
-                    sb.append('a')
+                } else {
+                    val m = after?.let { matraMap[it] }
+                    if (m != null) {
+                        unit.text += m
+                        unit.hasExplicitVowel = true
+                        i++
+                    }
                 }
+                units.add(unit)
+                continue
+            }
+
+            // Special conjunct: ચ્છ -> chh / chchh
+            if (ch == '\u0A9A' && next == VIRAMA && next2 == '\u0A9B') {
+                val unit = SyllableUnit(
+                    if (mode == Mode.FORMAL) "chchh" else "chh",
+                    true, true, false, false, false, false, ch
+                )
+                i += 3
+                val after = chars.getOrNull(i)
+                if (after == VIRAMA) {
+                    unit.hasTrailingVirama = true
+                    i++
+                } else {
+                    val m = after?.let { matraMap[it] }
+                    if (m != null) {
+                        unit.text += m
+                        unit.hasExplicitVowel = true
+                        i++
+                    }
+                }
+                units.add(unit)
                 continue
             }
 
             val consRoman = consMap[ch]
             if (consRoman != null) {
+                var roman = consRoman
                 var j = i + 1
                 if (chars.getOrNull(j) == NUKTA) {
-                    when (ch) {
-                        '\u0A9C' -> sb.append('z')
-                        '\u0AAB' -> sb.append('f')
-                        else -> sb.append(consRoman)
+                    roman = when (ch) {
+                        '\u0A9C' -> "z"
+                        '\u0AAB' -> "f"
+                        else -> consRoman
                     }
                     j++
-                } else {
-                    sb.append(consRoman)
                 }
 
+                val unit = SyllableUnit(roman, true, false, false, false, false, false, ch)
                 val afterCons = chars.getOrNull(j)
                 if (afterCons == VIRAMA) {
-                    // Virama explicitly suppresses the inherent 'a'
+                    unit.hasTrailingVirama = true
                     i = j + 1
-                    continue
-                }
-
-                val matraRoman = afterCons?.let { matraMap[it] }
-                if (matraRoman != null) {
-                    sb.append(matraRoman)
-                    i = j + 1
-                    continue
-                }
-
-                val remainingLetters = countLettersFrom(chars, j)
-                when {
-                    // (a) Final schwa deletion on multi-letter words
-                    remainingLetters == 0 -> {
-                        if (totalLetters == 1) {
-                            sb.append('a')
-                        }
-                    }
-                    // (b) Medial schwa deletion for natural Gujarati verbs/nouns (VCV before a vowel-marked syllable)
-                    shouldDeleteMedialSchwa(chars, i, j, totalLetters, remainingLetters) -> {
-                        // Drop silent middle 'a'
-                    }
-                    else -> {
-                        sb.append('a')
+                } else {
+                    val m = afterCons?.let { matraMap[it] }
+                    if (m != null) {
+                        unit.text += m
+                        unit.hasExplicitVowel = true
+                        i = j + 1
+                    } else {
+                        i = j
                     }
                 }
-
-                i = j
+                units.add(unit)
                 continue
             }
 
             val matra = matraMap[ch]
             if (matra != null) {
-                sb.append(matra)
+                if (units.isNotEmpty() && !units[units.size - 1].hasExplicitVowel) {
+                    units[units.size - 1].text += matra
+                    units[units.size - 1].hasExplicitVowel = true
+                } else {
+                    units.add(SyllableUnit(matra, false, false, true, false, false, false, ch))
+                }
                 i++
                 continue
             }
 
-            sb.append(ch)
+            units.add(SyllableUnit(ch.toString(), false, false, false, false, false, true, ch))
             i++
         }
 
+        // Right-to-left Ohala schwa deletion
+        val keepSchwa = BooleanArray(units.size)
+        var letterCount = 0
+        for (u in units) {
+            if (!u.isDigitOrOther) letterCount++
+        }
+
+        for (k in units.size - 1 downTo 0) {
+            val u = units[k]
+            if (!u.isConsonant || u.hasExplicitVowel || u.hasTrailingVirama) continue
+
+            if (letterCount == 1) {
+                keepSchwa[k] = true
+                continue
+            }
+
+            val prev = units.getOrNull(k - 1)
+            val next = units.getOrNull(k + 1)
+
+            if (u.hasAnusvara) {
+                keepSchwa[k] = true
+                continue
+            }
+
+            if (next == null || next.isDigitOrOther) {
+                keepSchwa[k] = (prev != null && prev.hasTrailingVirama) || u.isConjunct
+                continue
+            }
+
+            val prevIsCluster = prev != null && prev.hasTrailingVirama
+            val prevHasVowel = prev != null && !prev.isDigitOrOther &&
+                (prev.hasExplicitVowel || (!prev.hasTrailingVirama && prev.isConsonant))
+            val nextHasVowel = next.hasExplicitVowel || keepSchwa[k + 1]
+
+            keepSchwa[k] = when {
+                prev == null || prevIsCluster -> true
+                prevHasVowel && nextHasVowel && !next.hasTrailingVirama -> false
+                else -> true
+            }
+        }
+
+        val sb = StringBuilder()
+        for (k in units.indices) {
+            val u = units[k]
+            sb.append(u.text)
+            if (u.isConsonant && !u.hasExplicitVowel && !u.hasTrailingVirama && keepSchwa[k]) {
+                sb.append('a')
+            }
+            if (u.hasAnusvara) {
+                val next = units.getOrNull(k + 1)
+                val isEnd = next == null || next.isDigitOrOther
+                when {
+                    isEnd -> {
+                        if (mode == Mode.FORMAL) {
+                            sb.append('n')
+                        }
+                    }
+                    next.isConsonant && NASAL_CONSONANTS.contains(next.originalChar) -> {
+                        // Avoid doubled nasals like હંમેશા -> hammesha
+                    }
+                    next.isConsonant && LABIAL_CONSONANTS.contains(next.originalChar) -> sb.append('m')
+                    else -> sb.append('n')
+                }
+            }
+        }
+
         return sb.toString()
-    }
-
-    private fun shouldDeleteMedialSchwa(
-        chars: CharArray,
-        consIndex: Int,
-        afterIndex: Int,
-        totalLetters: Int,
-        remainingLetters: Int
-    ): Boolean {
-        if (totalLetters < 3 || consIndex == 0 || remainingLetters <= 0) return false
-
-        val nextChar = chars.getOrNull(afterIndex) ?: return false
-        if (!isBaseConsonant(nextChar)) return false
-
-        val nextModifier = chars.getOrNull(afterIndex + 1)
-        val nextHasExplicitVowel = nextModifier != null &&
-            (MATRAS_CASUAL.containsKey(nextModifier) || nextModifier == ANUSVARA)
-
-        if (!nextHasExplicitVowel) return false
-
-        // Keep 'a' after 'y'/'r'/'h' if prev had no vowel, drop after CV + bare consonant + CV
-        val prevChar = chars.getOrNull(consIndex - 1) ?: return false
-        val prevHadExplicitVowel = MATRAS_CASUAL.containsKey(prevChar) ||
-            INDEPENDENT_VOWELS_CASUAL.containsKey(prevChar)
-
-        // Common 3-letter verb stem ending in -વું / -વો / -વા (e.g., કરવું -> karvu, બોલવું -> bolvu)
-        if (totalLetters >= 3 && nextChar == '\u0AB5' && remainingLetters == 1) {
-            return true
-        }
-
-        return prevHadExplicitVowel && nextHasExplicitVowel
-    }
-
-    private fun isLetter(c: Char): Boolean {
-        return CONSONANTS_CASUAL.containsKey(c) || INDEPENDENT_VOWELS_CASUAL.containsKey(c)
-    }
-
-    private fun countLettersFrom(chars: CharArray, start: Int): Int {
-        var count = 0
-        for (k in start until chars.size) {
-            if (isLetter(chars[k])) count++
-        }
-        return count
     }
 }

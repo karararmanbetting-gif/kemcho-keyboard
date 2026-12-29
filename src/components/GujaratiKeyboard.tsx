@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { CornerDownLeft, Delete } from 'lucide-react';
-import { SUGGESTION_WORDS } from '../utils/gujaratiTransliterator';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CornerDownLeft, Delete, Smile } from 'lucide-react';
+import {
+  TransliterationOptions,
+  getPredictiveWords,
+  transliterateGujaratiToGujlish,
+} from '../utils/gujaratiTransliterator';
 import { playKeyClick } from '../utils/sound';
 import { UiCopy } from '../utils/uiStrings';
 
-type KeyboardLayer = 'consonants' | 'vowels' | 'symbols';
+type KeyboardLayer = 'consonants' | 'vowels' | 'symbols' | 'emoji';
 
 interface KeyDef {
   ch: string;
@@ -147,14 +151,57 @@ const SYMBOL_ROWS: KeyDef[][] = [
     { ch: '@' },
   ],
   [
-    { ch: '😊' },
+    { ch: '₹' },
+    { ch: '/' },
+    { ch: '&' },
+    { ch: '+' },
+    { ch: '=' },
+    { ch: '"' },
+    { ch: "'" },
+    { ch: '*' },
+    { ch: '#' },
+    { ch: '%' },
+  ],
+];
+
+const EMOJI_ROWS: KeyDef[][] = [
+  [
+    { ch: '😂' },
+    { ch: '🤣' },
+    { ch: '❤️' },
     { ch: '🙏' },
     { ch: '👍' },
-    { ch: '❤️' },
-    { ch: '😄' },
-    { ch: '🤝' },
-    { ch: '✨' },
+    { ch: '👌' },
+    { ch: '😍' },
+    { ch: '🥰' },
+  ],
+  [
+    { ch: '😊' },
+    { ch: '😅' },
+    { ch: '🔥' },
+    { ch: '😎' },
+    { ch: '💯' },
     { ch: '🎉' },
+    { ch: '✨' },
+    { ch: '🤝' },
+  ],
+  [
+    { ch: '🤗' },
+    { ch: '😘' },
+    { ch: '🥳' },
+    { ch: '😇' },
+    { ch: '🤔' },
+    { ch: '🙌' },
+    { ch: '👏' },
+    { ch: '💪' },
+  ],
+  [
+    { ch: '😭' },
+    { ch: '😜' },
+    { ch: '🤩' },
+    { ch: '🫶' },
+    { ch: '☕' },
+    { ch: '🍕' },
   ],
 ];
 
@@ -167,10 +214,13 @@ const BASE_CONSONANTS = new Set([
 
 interface GujaratiKeyboardProps {
   lastChar: string;
+  activeWordPrefix: string;
+  customDictionary: Record<string, string>;
+  transliterationOptions: TransliterationOptions;
   showHints: boolean;
   soundEnabled: boolean;
   onInsert: (text: string) => void;
-  onInsertWord: (word: string) => void;
+  onReplaceActiveWord: (word: string) => void;
   onBackspace: () => void;
   onEnter: () => void;
   onSend: () => void;
@@ -180,10 +230,13 @@ interface GujaratiKeyboardProps {
 
 export function GujaratiKeyboard({
   lastChar,
+  activeWordPrefix,
+  customDictionary,
+  transliterationOptions,
   showHints,
   soundEnabled,
   onInsert,
-  onInsertWord,
+  onReplaceActiveWord,
   onBackspace,
   onEnter,
   onSend,
@@ -231,7 +284,26 @@ export function GujaratiKeyboard({
 
   const previewBase = BASE_CONSONANTS.has(lastChar) ? lastChar : '';
   const activeRows =
-    layer === 'consonants' ? CONSONANT_ROWS : layer === 'vowels' ? VOWEL_ROWS : SYMBOL_ROWS;
+    layer === 'consonants'
+      ? CONSONANT_ROWS
+      : layer === 'vowels'
+        ? VOWEL_ROWS
+        : layer === 'symbols'
+          ? SYMBOL_ROWS
+          : EMOJI_ROWS;
+
+  const predictedWords = useMemo(() => {
+    const words = getPredictiveWords(activeWordPrefix, customDictionary);
+    return words.map((gu) => ({
+      gu,
+      en: transliterateGujaratiToGujlish(gu, {
+        ...transliterationOptions,
+        casing: 'lower',
+      }),
+    }));
+  }, [activeWordPrefix, customDictionary, transliterationOptions]);
+
+  const isFiltering = activeWordPrefix.trim().length > 0;
 
   return (
     <div
@@ -240,18 +312,36 @@ export function GujaratiKeyboard({
       aria-label="Gujarati Keyboard"
     >
       <div className="max-w-3xl mx-auto px-1.5 sm:px-3 pt-1.5">
-        {/* Gboard-style Quick Word Strip */}
+        {/* Live Predictive Word Strip with tiny Gujlish preview */}
         <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1.5 mb-1 border-b border-[#D2D8E2]">
-          {SUGGESTION_WORDS.map((word) => (
-            <button
-              key={word}
-              type="button"
-              onClick={() => handleSpecialPress(() => onInsertWord(word))}
-              className="font-gujarati shrink-0 whitespace-nowrap h-[32px] px-2.5 rounded-md text-[14px] font-medium text-[#1E293B] hover:bg-white active:bg-[#0B5D6B] active:text-white transition-colors cursor-pointer"
-            >
-              {word}
-            </button>
-          ))}
+          {predictedWords.map(({ gu, en }, idx) => {
+            const isPrimary = isFiltering && idx === 0 && gu.startsWith(activeWordPrefix.trim());
+            return (
+              <button
+                key={gu}
+                type="button"
+                onClick={() => handleSpecialPress(() => onReplaceActiveWord(gu))}
+                className={`shrink-0 whitespace-nowrap min-h-[38px] px-2.5 py-0.5 rounded-md flex flex-col items-center justify-center transition-colors cursor-pointer ${
+                  isPrimary
+                    ? 'bg-[#0B5D6B]/12 text-[#0B5D6B] ring-1 ring-[#0B5D6B]/25 hover:bg-[#0B5D6B] hover:text-white group'
+                    : 'text-[#1E293B] hover:bg-white active:bg-[#0B5D6B] active:text-white group'
+                }`}
+              >
+                <span className="font-gujarati text-[14px] leading-tight font-medium">
+                  {gu}
+                </span>
+                <span
+                  className={`text-[9px] leading-tight font-mono ${
+                    isPrimary
+                      ? 'text-[#0B5D6B]/80 group-hover:text-white/85'
+                      : 'text-[#64748B] group-active:text-white/85'
+                  }`}
+                >
+                  {en}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Dynamic Barakhadi / Matra Row */}
@@ -307,10 +397,16 @@ export function GujaratiKeyboard({
                     onClick={() => handleKeyPress(key.ch)}
                     className="keycap flex-1 min-w-0 h-[42px] sm:h-[48px] rounded-[7px] flex flex-col items-center justify-center cursor-pointer"
                   >
-                    <span className="font-gujarati text-[18px] sm:text-[21px] leading-none font-medium text-[#0F172A]">
+                    <span
+                      className={`leading-none ${
+                        layer === 'emoji'
+                          ? 'text-[22px] sm:text-[24px]'
+                          : 'font-gujarati text-[18px] sm:text-[21px] font-medium text-[#0F172A]'
+                      }`}
+                    >
                       {key.ch}
                     </span>
-                    {showHints && key.hint && (
+                    {layer !== 'emoji' && showHints && key.hint && (
                       <span className="text-[9px] sm:text-[10px] leading-none text-[#64748B] mt-0.5 font-mono">
                         {key.hint}
                       </span>
@@ -351,10 +447,20 @@ export function GujaratiKeyboard({
 
             <button
               type="button"
-              onClick={() => handleKeyPress('?')}
-              className="keycap-fn min-w-[34px] sm:min-w-[42px] h-[42px] sm:h-[46px] rounded-[7px] text-[16px] font-semibold text-[#1E293B] flex items-center justify-center shrink-0 cursor-pointer"
+              onClick={() =>
+                handleSpecialPress(() =>
+                  setLayer((prev) => (prev === 'emoji' ? 'consonants' : 'emoji'))
+                )
+              }
+              aria-label={layer === 'emoji' ? copy.kbConsonants : 'Emoji'}
+              title={layer === 'emoji' ? copy.kbConsonants : 'Emoji'}
+              className={`min-w-[36px] sm:min-w-[44px] h-[42px] sm:h-[46px] rounded-[7px] flex items-center justify-center shrink-0 cursor-pointer ${
+                layer === 'emoji'
+                  ? 'bg-[#0B5D6B] text-white'
+                  : 'keycap-fn text-[#1E293B]'
+              }`}
             >
-              ?
+              <Smile className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
             </button>
 
             <button

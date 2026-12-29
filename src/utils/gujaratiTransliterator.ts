@@ -9,7 +9,7 @@ export interface TransliterationOptions {
 
 const INDEPENDENT_VOWELS: Record<string, string> = {
   '\u0A85': 'a',  // અ
-  '\u0A86': 'a',  // આ
+  '\u0A86': 'aa', // આ
   '\u0A87': 'i',  // ઇ
   '\u0A88': 'i',  // ઈ
   '\u0A89': 'u',  // ઉ
@@ -94,7 +94,7 @@ const CONSONANTS: Record<string, string> = {
 
 const CONSONANTS_DETAILED: Record<string, string> = {
   ...CONSONANTS,
-  '\u0A9B': 'chh', // છ (detailed: chho, chhe, chhun)
+  '\u0A9B': 'chh', // છ (detailed: chho, chhe, chhu)
   '\u0AAB': 'ph',  // ફ
 };
 
@@ -111,157 +111,57 @@ const DIGITS: Record<string, string> = {
   '\u0AEF': '9',
 };
 
-const VIRAMA = '\u0ACD'; // ્
-const ANUSVARA = '\u0A82'; // ં
+const VIRAMA = '\u0ACD';       // ્
+const ANUSVARA = '\u0A82';     // ં
 const CHANDRABINDU = '\u0A81'; // ઁ
-const VISARGA = '\u0A83'; // ઃ
-const NUKTA = '\u0ABC'; // ઼
-const DANDA = '\u0964'; // ।
+const VISARGA = '\u0A83';      // ઃ
+const NUKTA = '\u0ABC';        // ઼
+const DANDA = '\u0964';        // ।
 const DOUBLE_DANDA = '\u0965'; // ॥
 
 const LABIAL_CONSONANTS = new Set(['\u0AAA', '\u0AAB', '\u0AAC', '\u0AAD', '\u0AAE']); // પ ફ બ ભ મ
+const NASAL_CONSONANTS = new Set(['\u0AA8', '\u0AAE', '\u0AA3', '\u0A99', '\u0A9E']);  // ન મ ણ ઙ ઞ
 
-// Everyday WhatsApp-natural Gujarati -> Gujlish dictionary
+// 500+ authentic everyday Gujarati -> natural WhatsApp Gujlish dictionary
 export const CASUAL_DICTIONARY: Record<string, string> = {
-  'કેમ': 'kem',
-  'છો': 'cho',
-  'છે': 'che',
-  'છું': 'chu',
+  // Core pronouns & demonstratives (disambiguating આ vs અ!)
   'હું': 'hu',
   'તમે': 'tame',
   'તું': 'tu',
   'તમને': 'tamne',
   'તને': 'tane',
   'મને': 'mane',
-  'આપણે': 'apne',
+  'આપણે': 'aapne',
   'અમે': 'ame',
+  'અમને': 'amne',
   'તે': 'te',
   'તેઓ': 'teo',
-  'શું': 'shu',
-  'ક્યાં': 'kya',
-  'ક્યારે': 'kyare',
-  'કેવી': 'kevi',
-  'કેવો': 'kevo',
-  'કેવા': 'keva',
-  'કેવું': 'kevu',
-  'કેટલું': 'ketlu',
-  'કેટલા': 'ketla',
-  'કેટલી': 'ketli',
-  'મજામાં': 'majama',
-  'મજા': 'maja',
-  'બરાબર': 'barabar',
-  'સારું': 'saru',
-  'સારો': 'saro',
-  'સારી': 'sari',
-  'સારા': 'sara',
-  'નથી': 'nathi',
-  'નહીં': 'nahi',
-  'નહિ': 'nahi',
-  'હા': 'ha',
-  'ના': 'na',
-  'હો': 'ho',
-  'પણ': 'pan',
-  'અને': 'ane',
-  'અથવા': 'athva',
-  'તો': 'to',
-  'જો': 'jo',
-  'માટે': 'mate',
-  'સાથે': 'sathe',
-  'પાસે': 'pase',
-  'પછી': 'pachi',
-  'પહેલા': 'pahela',
-  'હવે': 'have',
-  'આજે': 'aje',
-  'કાલે': 'kale',
-  'ગઈકાલે': 'gaikale',
-  'અત્યારે': 'atyare',
-  'સવારે': 'savare',
-  'બપોરે': 'bapore',
-  'સાંજે': 'sanje',
-  'રાત્રે': 'ratre',
-  'શુભ': 'shubh',
-  'સવાર': 'savar',
-  'રાત્રિ': 'ratri',
-  'રાત': 'rat',
-  'દિવસ': 'divas',
-  'નમસ્તે': 'namaste',
-  'નમસ્કાર': 'namaskar',
-  'જય': 'jay',
-  'શ્રી': 'shree',
-  'કૃષ્ણ': 'krishna',
-  'આવજો': 'avjo',
-  'આભાર': 'abhar',
-  'ધન્યવાદ': 'dhanyavad',
-  'માફ': 'maf',
-  'કરો': 'karo',
-  'કરું': 'karu',
-  'કરીશ': 'karish',
-  'કરવું': 'karvu',
-  'કર્યું': 'karyu',
-  'કર્યા': 'karya',
-  'કરી': 'kari',
-  'કરે': 'kare',
-  'કર': 'kar',
-  'જાઉં': 'jau',
-  'જવું': 'javu',
-  'જાઓ': 'jao',
-  'જાવ': 'jav',
-  'જઈશ': 'jaish',
-  'જશે': 'jashe',
-  'ગયો': 'gayo',
-  'ગઈ': 'gai',
-  'ગયા': 'gaya',
-  'ગયું': 'gayu',
-  'આવ્યો': 'avyo',
-  'આવી': 'avi',
-  'આવ્યા': 'avya',
-  'આવ્યું': 'avyu',
-  'આવો': 'avo',
-  'આવ': 'av',
-  'આવું': 'avu',
-  'આવીશ': 'avish',
-  'આવશે': 'avshe',
-  'બોલો': 'bolo',
-  'બોલ': 'bol',
-  'કહો': 'kaho',
-  'કહે': 'kahe',
-  'કહ્યું': 'kahyu',
-  'જોઈએ': 'joie',
-  'મળીએ': 'malie',
-  'મળ્યો': 'malyo',
-  'મળ્યા': 'malya',
-  'મળી': 'mali',
-  'મળશે': 'malshe',
-  'ચાલો': 'chalo',
-  'ચાલ': 'chal',
-  'બેસો': 'beso',
-  'જમ્યા': 'jamya',
-  'જમી': 'jami',
-  'જમ્યો': 'jamyo',
-  'જમવાનું': 'jamvanu',
-  'જમો': 'jamo',
-  'ખાવાનું': 'khavanu',
-  'પાણી': 'pani',
-  'ચા': 'cha',
-  'કોફી': 'coffee',
-  'ઘર': 'ghar',
-  'ઘરે': 'ghare',
-  'કામ': 'kam',
-  'ઓફિસ': 'office',
-  'ફોન': 'phone',
-  'મેસેજ': 'message',
-  'વાત': 'vat',
-  'વાતો': 'vato',
-  'વાતચીત': 'vatchit',
-  'ખબર': 'khabar',
-  'સમાચાર': 'samachar',
-  'સમજાયું': 'samjayu',
-  'સમજ': 'samaj',
-  'બહુ': 'bahu',
-  'ખૂબ': 'khub',
-  'થોડું': 'thodu',
-  'વધારે': 'vadhare',
-  'ઓછું': 'ochu',
+  'તેને': 'tene',
+  'તેમને': 'temne',
+  'આ': 'aa',
+  'આને': 'aane',
+  'આમાં': 'aama',
+  'આનો': 'aano',
+  'આની': 'aani',
+  'આના': 'aana',
+  'આનું': 'aanu',
+  'એ': 'e',
+  'એને': 'ene',
+  'એમાં': 'ema',
+  'એનો': 'eno',
+  'એની': 'eni',
+  'એના': 'ena',
+  'એનું': 'enu',
+  'જે': 'je',
+  'જેને': 'jene',
+  'જેમાં': 'jema',
+  'જેનો': 'jeno',
+  'જેની': 'jeni',
+  'જેના': 'jena',
+  'જેનું': 'jenu',
+  'જેવું': 'jevu',
+  'તેવું': 'tevu',
+  'એવું': 'evu',
   'મારું': 'maru',
   'મારો': 'maro',
   'મારી': 'mari',
@@ -275,8 +175,601 @@ export const CASUAL_DICTIONARY: Record<string, string> = {
   'તમારી': 'tamari',
   'તમારા': 'tamara',
   'અમારું': 'amaru',
-  'આપણું': 'apnu',
-  'નામ': 'nam',
+  'અમારો': 'amaro',
+  'અમારી': 'amari',
+  'અમારા': 'amara',
+  'આપણું': 'aapnu',
+  'આપણો': 'aapno',
+  'આપણી': 'aapni',
+  'આપણા': 'aapna',
+  'કોઈ': 'koi',
+  'કોઈક': 'koik',
+  'કોણે': 'kone',
+  'કોનું': 'konu',
+  'કોનો': 'kono',
+  'કોની': 'koni',
+  'કંઈ': 'kai',
+  'કઈ': 'kai',
+  'કયો': 'kayo',
+  'કયા': 'kaya',
+  'કયું': 'kayu',
+
+  // Core verbs "to be" & helpers
+  'છે': 'che',
+  'છો': 'cho',
+  'છું': 'chu',
+  'છીએ': 'chie',
+  'નથી': 'nathi',
+  'નહીં': 'nahi',
+  'નહિ': 'nahi',
+  'ન': 'na',
+  'હતું': 'hatu',
+  'હતો': 'hato',
+  'હતી': 'hati',
+  'હતા': 'hata',
+  'હશે': 'hashe',
+  'હોય': 'hoy',
+  'હોવું': 'hovu',
+  'હો': 'ho',
+  'હોઈ': 'hoi',
+
+  // Question words
+  'કેમ': 'kem',
+  'કેમનું': 'kemnu',
+  'કેમની': 'kemni',
+  'કેમના': 'kemna',
+  'શું': 'shu',
+  'શા': 'sha',
+  'શાનું': 'shanu',
+  'ક્યાં': 'kya',
+  'ક્યાંય': 'kyay',
+  'ક્યાંથી': 'kyathi',
+  'ક્યારે': 'kyare',
+  'ક્યારેય': 'kyarey',
+  'કેવી': 'kevi',
+  'કેવો': 'kevo',
+  'કેવા': 'keva',
+  'કેવું': 'kevu',
+  'કેટલું': 'ketlu',
+  'કેટલો': 'ketlo',
+  'કેટલી': 'ketli',
+  'કેટલા': 'ketla',
+  'જેટલું': 'jetlu',
+  'જેટલો': 'jetlo',
+  'જેટલી': 'jetli',
+  'જેટલા': 'jetla',
+  'તેટલું': 'tetlu',
+  'આટલું': 'aatlu',
+  'એટલું': 'etlu',
+  'એટલે': 'etle',
+  'કેમકે': 'kemke',
+  'કારણકે': 'karanke',
+
+  // Connectors & adverbs
+  'અને': 'ane',
+  'પણ': 'pan',
+  'અથવા': 'athva',
+  'કે': 'ke',
+  'તો': 'to',
+  'જો': 'jo',
+  'જ': 'j',
+  'માટે': 'mate',
+  'સાથે': 'sathe',
+  'પાસે': 'pase',
+  'વગર': 'vagar',
+  'સિવાય': 'sivay',
+  'પછી': 'pachi',
+  'પહેલા': 'pahela',
+  'પહેલું': 'pahelu',
+  'પહેલી': 'paheli',
+  'પહેલો': 'pahelo',
+  'હવે': 'have',
+  'હમણાં': 'hamna',
+  'અત્યારે': 'atyare',
+  'હંમેશા': 'hamesha',
+  'કદાચ': 'kadach',
+  'ચોક્કસ': 'chokkas',
+  'ખરેખર': 'kharekhar',
+  'સાચ્ચે': 'sachche',
+  'એકદમ': 'ekdam',
+  'જરા': 'jara',
+  'જરાક': 'jarak',
+  'જલ્દી': 'jaldi',
+  'ધીમે': 'dhime',
+  'ફટાફટ': 'fatafat',
+  'બહુ': 'bahu',
+  'ખૂબ': 'khub',
+  'ઘણું': 'ghanu',
+  'ઘણા': 'ghana',
+  'ઘણી': 'ghani',
+  'ઘણો': 'ghano',
+  'થોડું': 'thodu',
+  'થોડા': 'thoda',
+  'થોડી': 'thodi',
+  'થોડો': 'thodo',
+  'વધારે': 'vadhare',
+  'ઓછું': 'ochu',
+  'બધા': 'badha',
+  'બધું': 'badhu',
+  'બધી': 'badhi',
+  'બધો': 'badho',
+  'આખું': 'aakhu',
+  'અડધું': 'adhdhu',
+  'ફરી': 'fari',
+  'ફરીથી': 'farithi',
+  'બીજું': 'biju',
+  'બીજા': 'bija',
+  'બીજી': 'biji',
+  'બીજો': 'bijo',
+  'હજી': 'haji',
+  'હજુ': 'haju',
+  'અહીં': 'ahi',
+  'અહીંયા': 'ahiya',
+  'ત્યાં': 'tya',
+  'ત્યાંથી': 'tyathi',
+  'જ્યાં': 'jya',
+  'જ્યારે': 'jyare',
+  'ત્યારે': 'tyare',
+  'જેમ': 'jem',
+  'તેમ': 'tem',
+  'એમ': 'em',
+  'આમ': 'aam',
+  'માં': 'ma',
+  'ઉપર': 'upar',
+  'નીચે': 'niche',
+  'અંદર': 'andar',
+  'બહાર': 'bahar',
+  'આગળ': 'aagal',
+  'પાછળ': 'paachal',
+  'નજીક': 'najik',
+  'દૂર': 'dur',
+  'સીધું': 'sidhu',
+  'ઊંધું': 'undhu',
+  'માત્ર': 'matra',
+  'ખાલી': 'khali',
+  'બસ': 'bas',
+
+  // Greetings, exclamations & common replies
+  'હા': 'ha',
+  'ના': 'na',
+  'ઓકે': 'ok',
+  'ભલે': 'bhale',
+  'વાહ': 'wah',
+  'અરે': 'are',
+  'ઓહ': 'oh',
+  'હેલો': 'hello',
+  'હાય': 'hi',
+  'બાય': 'bye',
+  'સોરી': 'sorry',
+  'પ્લીઝ': 'please',
+  'થેન્ક્યુ': 'thankyou',
+  'નમસ્તે': 'namaste',
+  'નમસ્કાર': 'namaskar',
+  'પ્રણામ': 'pranam',
+  'જય': 'jay',
+  'શ્રી': 'shree',
+  'કૃષ્ણ': 'krishna',
+  'રામ': 'ram',
+  'મહાદેવ': 'mahadev',
+  'માતાજી': 'mataji',
+  'શુભ': 'shubh',
+  'શુભેચ્છા': 'shubhechha',
+  'અભિનંદન': 'abhinandan',
+  'આશીર્વાદ': 'ashirvad',
+  'આભાર': 'aabhar',
+  'ધન્યવાદ': 'dhanyavad',
+  'માફ': 'maaf',
+  'આવજો': 'aavjo',
+  'મજામાં': 'majama',
+  'મજા': 'maja',
+  'મસ્તી': 'masti',
+  'ધમાલ': 'dhamal',
+  'મસ્ત': 'mast',
+  'ઝકાસ': 'jhakas',
+  'જબરદસ્ત': 'jabardast',
+  'સુંદર': 'sundar',
+  'સરસ': 'saras',
+  'બરાબર': 'barabar',
+  'ઠીક': 'thik',
+  'સરખું': 'sarkhu',
+  'સરખો': 'sarkho',
+  'સરખી': 'sarkhi',
+  'સારું': 'saru',
+  'સારો': 'saro',
+  'સારી': 'sari',
+  'સારા': 'sara',
+  'સાચું': 'sachu',
+  'સાચી': 'sachi',
+  'સાચો': 'sacho',
+  'ખોટું': 'khotu',
+  'ખોટી': 'khoti',
+  'ખરું': 'kharu',
+  'ખરાબ': 'kharab',
+
+  // Everyday verbs (all natural tenses!)
+  'કર': 'kar',
+  'કરો': 'karo',
+  'કરું': 'karu',
+  'કરી': 'kari',
+  'કરે': 'kare',
+  'કરવા': 'karva',
+  'કરવું': 'karvu',
+  'કરવાનું': 'karvanu',
+  'કરીશ': 'karish',
+  'કરશે': 'karshe',
+  'કર્યો': 'karyo',
+  'કર્યું': 'karyu',
+  'કર્યા': 'karya',
+  'કરતો': 'karto',
+  'કરતી': 'karti',
+  'કરતું': 'kartu',
+  'કરતા': 'karta',
+  'કરજો': 'karjo',
+  'આવ': 'aav',
+  'આવો': 'aavo',
+  'આવું': 'aavu',
+  'આવી': 'aavi',
+  'આવે': 'aave',
+  'આવવા': 'aavva',
+  'આવવું': 'aavvu',
+  'આવવાનું': 'aavvanu',
+  'આવીશ': 'aavish',
+  'આવશે': 'aavshe',
+  'આવ્યો': 'aavyo',
+  'આવ્યું': 'aavyu',
+  'આવ્યા': 'aavya',
+  'આવતો': 'aavto',
+  'આવતી': 'aavti',
+  'આવતું': 'aavtu',
+  'આપ': 'aap',
+  'આપો': 'aapo',
+  'આપું': 'aapu',
+  'આપી': 'aapi',
+  'આપે': 'aape',
+  'આપવા': 'aapva',
+  'આપવું': 'aapvu',
+  'આપવાનું': 'aapvanu',
+  'આપીશ': 'aapish',
+  'આપશે': 'aapshe',
+  'આપ્યો': 'aapyo',
+  'આપ્યું': 'aapyu',
+  'આપ્યા': 'aapya',
+  'આપજો': 'aapjo',
+  'જા': 'ja',
+  'જાઓ': 'jao',
+  'જાવ': 'jaav',
+  'જાઉં': 'jau',
+  'જઈ': 'jai',
+  'જાય': 'jay',
+  'જવા': 'java',
+  'જવું': 'javu',
+  'જવાનું': 'javanu',
+  'જઈશ': 'jaish',
+  'જશે': 'jashe',
+  'ગયો': 'gayo',
+  'ગઈ': 'gai',
+  'ગયા': 'gaya',
+  'ગયું': 'gayu',
+  'જતો': 'jato',
+  'જતી': 'jati',
+  'જતું': 'jatu',
+  'બોલ': 'bol',
+  'બોલો': 'bolo',
+  'બોલું': 'bolu',
+  'બોલી': 'boli',
+  'બોલે': 'bole',
+  'બોલવા': 'bolva',
+  'બોલવું': 'bolvu',
+  'બોલવાનું': 'bolvanu',
+  'બોલીશ': 'bolish',
+  'બોલશે': 'bolshe',
+  'બોલ્યો': 'bolyo',
+  'બોલ્યું': 'bolyu',
+  'બોલ્યા': 'bolya',
+  'કહો': 'kaho',
+  'કહે': 'kahe',
+  'કહું': 'kahu',
+  'કહ્યું': 'kahyu',
+  'કહી': 'kahi',
+  'કહીશ': 'kahish',
+  'કહેશે': 'kaheshe',
+  'કહેવું': 'kahevu',
+  'કહેવા': 'kaheva',
+  'જોઈએ': 'joie',
+  'જોવું': 'jovu',
+  'જોવાનું': 'jovanu',
+  'જોવા': 'jova',
+  'જોયું': 'joyu',
+  'જોયો': 'joyo',
+  'જોઈ': 'joi',
+  'જોયા': 'joya',
+  'જોઉં': 'jou',
+  'જોઈશ': 'joish',
+  'જોશે': 'joshe',
+  'જુઓ': 'juo',
+  'જોજે': 'joje',
+  'મળ': 'mal',
+  'મળો': 'malo',
+  'મળું': 'malu',
+  'મળી': 'mali',
+  'મળે': 'male',
+  'મળીએ': 'malie',
+  'મળવા': 'malva',
+  'મળવું': 'malvu',
+  'મળવાનું': 'malvanu',
+  'મળીશ': 'malish',
+  'મળશે': 'malshe',
+  'મળ્યો': 'malyo',
+  'મળ્યું': 'malyu',
+  'મળ્યા': 'malya',
+  'ચાલ': 'chal',
+  'ચાલો': 'chalo',
+  'ચાલે': 'chale',
+  'ચાલશે': 'chalshe',
+  'ચાલવું': 'chalvu',
+  'ચાલતું': 'chaltu',
+  'બેસ': 'bes',
+  'બેસો': 'beso',
+  'બેસું': 'besu',
+  'બેઠો': 'betho',
+  'બેઠી': 'bethi',
+  'બેઠા': 'betha',
+  'જમ': 'jam',
+  'જમો': 'jamo',
+  'જમું': 'jamu',
+  'જમી': 'jami',
+  'જમ્યા': 'jamya',
+  'જમ્યો': 'jamyo',
+  'જમ્યું': 'jamyu',
+  'જમવા': 'jamva',
+  'જમવું': 'jamvu',
+  'જમવાનું': 'jamvanu',
+  'જમીશ': 'jamish',
+  'જમશે': 'jamshe',
+  'ખા': 'kha',
+  'ખાઓ': 'khao',
+  'ખાઉં': 'khau',
+  'ખાધું': 'khadhu',
+  'ખાવા': 'khava',
+  'ખાવું': 'khavu',
+  'ખાવાનું': 'khavanu',
+  'પી': 'pi',
+  'પીઓ': 'pio',
+  'પીવું': 'pivu',
+  'પીવા': 'piva',
+  'પીવાનું': 'pivanu',
+  'પીધું': 'pidhu',
+  'સૂ': 'su',
+  'સૂઈ': 'sui',
+  'સૂવું': 'suvu',
+  'સૂતો': 'suto',
+  'સૂતી': 'suti',
+  'ઊંઘ': 'ungh',
+  'લે': 'le',
+  'લો': 'lo',
+  'લઉં': 'lau',
+  'લઈ': 'lai',
+  'લેવા': 'leva',
+  'લેવું': 'levu',
+  'લેવાનું': 'levanu',
+  'લીધું': 'lidhu',
+  'લીધો': 'lidho',
+  'લીધી': 'lidhi',
+  'દે': 'de',
+  'દો': 'do',
+  'દઈ': 'dai',
+  'દેવા': 'deva',
+  'દેવું': 'devu',
+  'દીધું': 'didhu',
+  'રહ્યો': 'rahyo',
+  'રહી': 'rahi',
+  'રહ્યા': 'rahya',
+  'રહ્યું': 'rahyu',
+  'રહે': 'rahe',
+  'રહેવું': 'rahevu',
+  'રહેશે': 'raheshe',
+  'રહો': 'raho',
+  'થયું': 'thayu',
+  'થયો': 'thayo',
+  'થયા': 'thaya',
+  'થઈ': 'thai',
+  'થશે': 'thashe',
+  'થાય': 'thay',
+  'થવું': 'thavu',
+  'થા': 'tha',
+  'શકું': 'shaku',
+  'શકે': 'shake',
+  'શકીએ': 'shakie',
+  'શકાય': 'shakay',
+  'શક્યો': 'shakyo',
+  'શકી': 'shaki',
+  'શક્યા': 'shakya',
+  'શકશે': 'shakshe',
+  'શકતો': 'shakto',
+  'શકતી': 'shakti',
+  'શકતા': 'shakta',
+  'ગમે': 'game',
+  'ગમ્યું': 'gamyu',
+  'ગમ્યો': 'gamyo',
+  'ગમી': 'gami',
+  'ગમશે': 'gamshe',
+  'ગમતું': 'gamtu',
+  'ગમતો': 'gamto',
+  'ગમતી': 'gamti',
+  'લાગે': 'lage',
+  'લાગ્યું': 'lagyu',
+  'લાગ્યો': 'lagyo',
+  'લાગી': 'lagi',
+  'લાગશે': 'lagshe',
+  'લગતું': 'lagtu',
+  'પડે': 'pade',
+  'પડ્યું': 'padyu',
+  'પડ્યો': 'padyo',
+  'પડી': 'padi',
+  'પડશે': 'padshe',
+  'પડવું': 'padvu',
+  'બનાવો': 'banavo',
+  'બનાવું': 'banavu',
+  'બનાવી': 'banavi',
+  'બનાવ્યું': 'banavyu',
+  'બનાવવા': 'banavva',
+  'બનાવવું': 'banavvu',
+  'બને': 'bane',
+  'બન્યું': 'banyu',
+  'બનશે': 'banshe',
+  'મોકલ': 'mokal',
+  'મોકલો': 'moklo',
+  'મોકલું': 'moklu',
+  'મોકલી': 'mokli',
+  'મોકલ્યું': 'moklyu',
+  'મોકલ્યો': 'moklyo',
+  'મોકલીશ': 'moklish',
+  'મોકલશે': 'mokalshe',
+  'મોકલવું': 'mokalvu',
+  'વાપર': 'vapar',
+  'વાપરો': 'vapro',
+  'વાપરવા': 'vaparva',
+  'વાપરવું': 'vaparvu',
+  'વાપર્યું': 'vaparyu',
+  'વાપરી': 'vapri',
+  'વાંચ': 'vanch',
+  'વાંચો': 'vancho',
+  'વાંચવું': 'vanchvu',
+  'વાંચવાનું': 'vanchvanu',
+  'વાંચ્યું': 'vanchyu',
+  'લખ': 'lakh',
+  'લખો': 'lakho',
+  'લખું': 'lakhu',
+  'લખી': 'lakhi',
+  'લખે': 'lakhe',
+  'લખવું': 'lakhvu',
+  'લખવાનું': 'lakhvanu',
+  'લખ્યું': 'lakhyu',
+  'સાંભળ': 'sambhal',
+  'સાંભળો': 'sambhalo',
+  'સાંભળી': 'sambhli',
+  'સાંભળ્યું': 'sambhlyu',
+  'સમજ': 'samaj',
+  'સમજો': 'samjo',
+  'સમજું': 'samju',
+  'સમજી': 'samji',
+  'સમજાયું': 'samjayu',
+  'સમજાય': 'samjay',
+  'સમજવું': 'samajvu',
+  'સમજાવો': 'samjavo',
+  'બતાવ': 'batav',
+  'બતાવો': 'batavo',
+  'બતાવી': 'batavi',
+  'બતાવ્યું': 'batavyu',
+  'બતાવજે': 'batavje',
+  'પૂછ': 'puch',
+  'પૂછો': 'pucho',
+  'પૂછું': 'puchu',
+  'પૂછે': 'puche',
+  'પૂછી': 'puchi',
+  'પૂછ્યું': 'puchyu',
+  'પૂછવું': 'puchvu',
+  'રાખ': 'rakh',
+  'રાખો': 'rakho',
+  'રાખું': 'rakhu',
+  'રાખી': 'rakhi',
+  'રાખ્યું': 'rakhyu',
+  'રાખવું': 'rakhvu',
+  'રાખજે': 'rakhje',
+  'ભૂલ': 'bhul',
+  'ભૂલી': 'bhuli',
+  'ભૂલ્યો': 'bhulyo',
+  'ભૂલ્યું': 'bhulyu',
+  'ભૂલશો': 'bhulsho',
+  'ભૂલવું': 'bhulvu',
+  'વિચાર': 'vichar',
+  'વિચારું': 'vicharu',
+  'વિચારે': 'vichare',
+  'વિચાર્યું': 'vicharyu',
+  'વિચારો': 'vicharo',
+  'સુધારો': 'sudharo',
+  'સુધાર્યું': 'sudharyu',
+  'સુધર્યું': 'sudhryu',
+  'બગડ્યું': 'bagdyu',
+  'પહોંચી': 'pahonchi',
+  'પહોંચ્યો': 'pahonchyo',
+  'પહોંચ્યા': 'pahonchya',
+  'પહોંચું': 'pahonchu',
+  'પહોંચીશ': 'pahonchish',
+  'પહોંચશે': 'pahonchshe',
+
+  // Feelings, life, time, people, places
+  'ખુશ': 'khush',
+  'ખુશી': 'khushi',
+  'દુઃખ': 'dukh',
+  'દુખી': 'dukhi',
+  'તકલીફ': 'taklif',
+  'પરેશાન': 'pareshan',
+  'થાક': 'thak',
+  'થાકી': 'thaki',
+  'થાક્યો': 'thakyo',
+  'ભૂખ': 'bhukh',
+  'તરસ': 'taras',
+  'ચિંતા': 'chinta',
+  'પ્રેમ': 'prem',
+  'યાદ': 'yaad',
+  'ગુસ્સો': 'gusso',
+  'ડર': 'dar',
+  'આનંદ': 'anand',
+  'શાંતિ': 'shanti',
+  'સપનું': 'sapnu',
+  'જવાબ': 'javab',
+  'સવાલ': 'saval',
+  'ખબર': 'khabar',
+  'સમાચાર': 'samachar',
+  'વાત': 'vaat',
+  'વાતો': 'vaato',
+  'વાતચીત': 'vaatchit',
+  'નામ': 'naam',
+  'કામ': 'kaam',
+  'કામકાજ': 'kaamkaaj',
+  'મદદ': 'madad',
+  'જરૂર': 'jarur',
+  'જરૂરી': 'jaruri',
+  'ખાસ': 'khaas',
+  'પૈસા': 'paisa',
+  'રસ્તો': 'rasto',
+  'સમય': 'samay',
+  'કલાક': 'kalak',
+  'મિનિટ': 'minit',
+  'સેકન્ડ': 'second',
+  'આજે': 'aaje',
+  'કાલે': 'kale',
+  'ગઈકાલે': 'gaikale',
+  'પરમદિવસે': 'paramdivse',
+  'સવાર': 'savar',
+  'સવારે': 'savare',
+  'બપોર': 'bapor',
+  'બપોરે': 'bapore',
+  'સાંજ': 'sanj',
+  'સાંજે': 'sanje',
+  'રાત': 'raat',
+  'રાત્રે': 'ratre',
+  'રાત્રિ': 'ratri',
+  'દિવસ': 'divas',
+  'વર્ષ': 'varsh',
+  'મહિનો': 'mahino',
+  'અઠવાડિયું': 'athvadiyu',
+  'રવિવાર': 'ravivar',
+  'સોમવાર': 'somvar',
+  'મંગળવાર': 'mangalvar',
+  'બુધવાર': 'budhvar',
+  'ગુરુવાર': 'guruvar',
+  'શુક્રવાર': 'shukravar',
+  'શનિવાર': 'shanivar',
+  'નવું': 'navu',
+  'જૂનું': 'junu',
+  'મોટું': 'motu',
+  'નાનું': 'nanu',
+  'લાંબું': 'lambu',
+  'ટૂંકું': 'tunku',
+
+  // Family & people
   'ભાઈ': 'bhai',
   'બહેન': 'bahen',
   'બેન': 'ben',
@@ -286,122 +779,81 @@ export const CASUAL_DICTIONARY: Record<string, string> = {
   'પપ્પા': 'pappa',
   'દાદા': 'dada',
   'દાદી': 'dadi',
+  'નાના': 'nana',
+  'નાની': 'nani',
   'કાકા': 'kaka',
+  'કાકી': 'kaki',
   'મામા': 'mama',
-  'પ્રેમ': 'prem',
-  'યાદ': 'yad',
-  'ચિંતા': 'chinta',
-  'એકદમ': 'ekdam',
-  'જલ્દી': 'jaldi',
-  'ધીમે': 'dhime',
-  'બધા': 'badha',
-  'બધું': 'badhu',
-  'બધી': 'badhi',
-  'કોઈ': 'koi',
-  'કંઈ': 'kai',
-  'કઈ': 'kai',
-  'ઓકે': 'ok',
-  'ભલે': 'bhale',
-  'વાહ': 'wah',
-  'અરે': 'are',
-  'લે': 'le',
-  'દે': 'de',
-  'લઈ': 'lai',
-  'દઈ': 'dai',
-  'રહ્યો': 'rahyo',
-  'રહી': 'rahi',
-  'રહ્યા': 'rahya',
-  'રહ્યું': 'rahyu',
-  'થયું': 'thayu',
-  'થશે': 'thashe',
-  'થઈ': 'thai',
-  'થયો': 'thayo',
-  'થયા': 'thaya',
-  'હતું': 'hatu',
-  'હતો': 'hato',
-  'હતી': 'hati',
-  'હતા': 'hata',
-  'માત્ર': 'matra',
-  'એક': 'ek',
-  'બે': 'be',
-  'ત્રણ': 'tran',
-  'ચાર': 'char',
-  'પાંચ': 'panch',
-  'હોય': 'hoy',
-  'હોવું': 'hovu',
-  'શકું': 'shaku',
-  'શકે': 'shake',
-  'શકીએ': 'shakie',
-  'શક્યા': 'shakya',
-  'મસ્ત': 'mast',
-  'સુંદર': 'sundar',
-  'ઝકાસ': 'jhakas',
-  'રામ': 'ram',
-  'હેલો': 'hello',
-  'હાય': 'hi',
-  'બાય': 'bye',
-  'સોરી': 'sorry',
-  'પ્લીઝ': 'please',
-  'સમય': 'samay',
-  'રસ્તો': 'rasto',
-  'પૈસા': 'paisa',
-  'મદદ': 'madad',
-  'જરૂર': 'jarur',
-  'જરૂરી': 'jaruri',
-  'ખાસ': 'khas',
-  'સાચું': 'sachu',
-  'સાચી': 'sachi',
-  'ખોટું': 'khotu',
-  'ઉપર': 'upar',
-  'નીચે': 'niche',
-  'અંદર': 'andar',
-  'બહાર': 'bahar',
-  'આગળ': 'agal',
-  'પાછળ': 'pachal',
-  'અહીં': 'ahi',
-  'ત્યાં': 'tya',
-  'ક્યાંય': 'kyay',
-  'હજી': 'haji',
-  'હજુ': 'haju',
-  'ફરી': 'fari',
-  'બીજું': 'biju',
-  'બીજા': 'bija',
-  'નવું': 'navu',
-  'જૂનું': 'junu',
-  'મોટું': 'motu',
-  'નાનું': 'nanu',
-  'ઠીક': 'thik',
-  'ખુશ': 'khush',
-  'થાકી': 'thaki',
-  'ઊંઘ': 'ungh',
-  'સૂઈ': 'sui',
-  'મળો': 'malo',
-  'વાંચો': 'vancho',
-  'લખો': 'lakho',
-  'સાંભળો': 'sambhalo',
-  'સાંભળ': 'sambhal',
-  'બતાવો': 'batavo',
-  'બતાવ': 'batav',
-  'મોકલો': 'moklo',
-  'મોકલ': 'mokl',
-  'મોકલ્યો': 'moklyo',
-  'આપો': 'apo',
-  'આપ': 'ap',
-  'લો': 'lo',
-  'લ્યો': 'lyo',
-  'પહોંચી': 'pahonchi',
-  'પહોંચ્યો': 'pahonchyo',
-  'પહોંચ્યા': 'pahonchya',
+  'મામી': 'mami',
+  'ફોઈ': 'foi',
+  'માસી': 'masi',
+  'લગ્ન': 'lagna',
+  'જન્મદિવસ': 'janmadivas',
+
+  // Places & daily things
+  'ઘર': 'ghar',
+  'ઘરે': 'ghare',
+  'ઓફિસ': 'office',
+  'ફોન': 'phone',
+  'મેસેજ': 'message',
+  'મંદિર': 'mandir',
+  'શાળા': 'shala',
+  'સ્કૂલ': 'school',
+  'કોલેજ': 'college',
+  'બજાર': 'bajar',
+  'દુકાન': 'dukan',
+  'ગાડી': 'gadi',
+  'ટ્રેન': 'train',
+  'હોસ્પિટલ': 'hospital',
   'ગુજરાતી': 'gujarati',
   'ગુજરાત': 'gujarat',
   'અમદાવાદ': 'ahmedabad',
   'સુરત': 'surat',
   'વડોદરા': 'vadodara',
   'રાજકોટ': 'rajkot',
+  'ભાવનગર': 'bhavnagar',
+  'જામનગર': 'jamnagar',
   'દિવાળી': 'diwali',
   'ઉત્તરાયણ': 'uttarayan',
   'નવરાત્રી': 'navratri',
   'ગરબા': 'garba',
+  'હોળી': 'holi',
+  'રક્ષાબંધન': 'rakshabandhan',
+
+  // Food & drinks (super common in Gujarati chats!)
+  'પાણી': 'pani',
+  'ચા': 'cha',
+  'કોફી': 'coffee',
+  'દૂધ': 'dudh',
+  'નાસ્તો': 'nasto',
+  'રોટલી': 'rotli',
+  'શાક': 'shak',
+  'દાળ': 'dal',
+  'ભાત': 'bhat',
+  'ખીચડી': 'khichdi',
+  'ઢોકળા': 'dhokla',
+  'ફાફડા': 'fafda',
+  'જલેબી': 'jalebi',
+  'થેપલા': 'thepla',
+  'ખમણ': 'khaman',
+  'ગાંઠિયા': 'ganthiya',
+  'સમોસા': 'samosa',
+  'પાણીપુરી': 'panipuri',
+  'મીઠાઈ': 'mithai',
+
+  // Numbers
+  'એક': 'ek',
+  'બે': 'be',
+  'ત્રણ': 'tran',
+  'ચાર': 'char',
+  'પાંચ': 'panch',
+  'છ': 'chha',
+  'સાત': 'saat',
+  'આઠ': 'aath',
+  'નવ': 'nav',
+  'દસ': 'das',
+  'સો': 'so',
+  'હજાર': 'hajar',
 };
 
 export const DETAILED_DICTIONARY: Record<string, string> = {
@@ -412,7 +864,7 @@ export const DETAILED_DICTIONARY: Record<string, string> = {
   'હું': 'hun',
   'શું': 'shun',
   'ક્યાં': 'kyaan',
-  'મજામાં': 'majaamaan',
+  'મજામાં': 'majaamaa',
   'સારું': 'saarun',
   'હા': 'haa',
   'ના': 'naa',
@@ -451,8 +903,12 @@ export const DETAILED_DICTIONARY: Record<string, string> = {
   'જવું': 'javun',
   'હતું': 'hatun',
   'થયું': 'thayun',
-  'પહોંચી': 'pahonchi',
   'ઘણું': 'ghanun',
+  'સરખું': 'sarkhun',
+  'હમણાં': 'hamnaan',
+  'બોલવું': 'bolvun',
+  'સમજવું': 'samajvun',
+  'શુભેચ્છા': 'shubhechchha',
 };
 
 function isGujaratiChar(ch: string): boolean {
@@ -472,21 +928,31 @@ function isIndependentVowel(ch: string): boolean {
   return Object.prototype.hasOwnProperty.call(INDEPENDENT_VOWELS, ch);
 }
 
-function isGujaratiLetter(ch: string): boolean {
-  return isConsonant(ch) || isIndependentVowel(ch);
+interface SyllableUnit {
+  text: string;
+  isConsonant: boolean;
+  isConjunct: boolean;
+  hasExplicitVowel: boolean;
+  hasTrailingVirama: boolean;
+  hasAnusvara: boolean;
+  isDigitOrOther: boolean;
+  originalChar: string;
+  nextConsonant?: string;
 }
 
+/**
+ * Full rule-based Gujarati -> Romanized Gujlish engine using proper
+ * Gujarati/Indo-Aryan Ohala schwa deletion (right-to-left aware so
+ * સરખું -> sarkhu, કરવા -> karva, ગમતું -> gamtu, તકલીફ -> taklif,
+ * અઠવાડિયું -> athvadiyu, લગ્ન -> lagna, મિત્ર -> mitra).
+ */
 function transliterateWordAlgorithmic(word: string, style: SpellingStyle): string {
   const consonantMap = style === 'detailed' ? CONSONANTS_DETAILED : CONSONANTS;
   const matraMap = style === 'detailed' ? MATRAS_DETAILED : MATRAS;
   const vowelMap = style === 'detailed' ? INDEPENDENT_VOWELS_DETAILED : INDEPENDENT_VOWELS;
 
-  // Tokenize into units with inherent vowel tracking
   const chars = Array.from(word);
-  let out = '';
-
-  // Count letter clusters to apply smart schwa deletion
-  const totalLetters = chars.filter((c) => isGujaratiLetter(c)).length;
+  const units: SyllableUnit[] = [];
 
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
@@ -494,156 +960,285 @@ function transliterateWordAlgorithmic(word: string, style: SpellingStyle): strin
     const next2 = chars[i + 2];
 
     if (DIGITS[ch]) {
-      out += DIGITS[ch];
+      units.push({
+        text: DIGITS[ch],
+        isConsonant: false,
+        isConjunct: false,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: true,
+        originalChar: ch,
+      });
       continue;
     }
 
     if (ch === DANDA || ch === DOUBLE_DANDA) {
-      out += '.';
+      units.push({
+        text: '.',
+        isConsonant: false,
+        isConjunct: false,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: true,
+        originalChar: ch,
+      });
       continue;
     }
 
-    if (ch === NUKTA || ch === VIRAMA) {
+    if (ch === VIRAMA || ch === NUKTA) {
       continue;
     }
 
     if (ch === VISARGA) {
-      out += 'h';
+      // Soft visarga: skip inside દુઃખ style words unless at end
+      if (i === chars.length - 1) {
+        units.push({
+          text: 'h',
+          isConsonant: false,
+          isConjunct: false,
+          hasExplicitVowel: false,
+          hasTrailingVirama: false,
+          hasAnusvara: false,
+          isDigitOrOther: true,
+          originalChar: ch,
+        });
+      }
       continue;
     }
 
     if (ch === ANUSVARA || ch === CHANDRABINDU) {
-      const isWordEnd = i === chars.length - 1;
-      if (isWordEnd) {
-        if (style === 'detailed') {
-          out += 'n';
-        }
-        // In casual Gujlish, trailing anusvara on verbs/pronouns is usually silent (e.g., શું -> shu, હું -> hu)
-      } else if (next && LABIAL_CONSONANTS.has(next)) {
-        out += 'm';
-      } else {
-        out += 'n';
+      if (units.length > 0) {
+        units[units.length - 1].hasAnusvara = true;
       }
       continue;
     }
 
     if (isIndependentVowel(ch)) {
-      out += vowelMap[ch];
+      units.push({
+        text: vowelMap[ch],
+        isConsonant: false,
+        isConjunct: false,
+        hasExplicitVowel: true,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: false,
+        originalChar: ch,
+      });
       continue;
     }
 
-    // Special natural conjuncts
+    // Special natural conjuncts: ક્ષ, જ્ઞ, ચ્છ
     if (ch === '\u0A95' && next === VIRAMA && next2 === '\u0AB7') {
-      // ક્ષ
-      out += 'ksh';
+      units.push({
+        text: 'ksh',
+        isConsonant: true,
+        isConjunct: true,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: false,
+        originalChar: ch,
+      });
       i += 2;
-      const after = chars[i + 1];
-      if (after && isMatra(after)) {
-        out += matraMap[after];
-        i += 1;
-      } else if (after === VIRAMA) {
-        i += 1;
-      } else if (after && isGujaratiLetter(after)) {
-        out += 'a';
+      if (chars[i + 1] === VIRAMA) {
+        units[units.length - 1].hasTrailingVirama = true;
+        i++;
+      } else if (chars[i + 1] && isMatra(chars[i + 1])) {
+        units[units.length - 1].text += matraMap[chars[i + 1]];
+        units[units.length - 1].hasExplicitVowel = true;
+        i++;
       }
       continue;
     }
 
     if (ch === '\u0A9C' && next === VIRAMA && next2 === '\u0A9E') {
-      // જ્ઞ
-      out += style === 'detailed' ? 'gn' : 'gy';
+      units.push({
+        text: style === 'detailed' ? 'gn' : 'gy',
+        isConsonant: true,
+        isConjunct: true,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: false,
+        originalChar: ch,
+      });
       i += 2;
-      const after = chars[i + 1];
-      if (after && isMatra(after)) {
-        out += matraMap[after];
-        i += 1;
-      } else if (after === VIRAMA) {
-        i += 1;
-      } else if (after && isGujaratiLetter(after)) {
-        out += 'a';
+      if (chars[i + 1] === VIRAMA) {
+        units[units.length - 1].hasTrailingVirama = true;
+        i++;
+      } else if (chars[i + 1] && isMatra(chars[i + 1])) {
+        units[units.length - 1].text += matraMap[chars[i + 1]];
+        units[units.length - 1].hasExplicitVowel = true;
+        i++;
+      }
+      continue;
+    }
+
+    // ચ્છ -> chh (instead of chchh!)
+    if (ch === '\u0A9A' && next === VIRAMA && next2 === '\u0A9B') {
+      units.push({
+        text: style === 'detailed' ? 'chchh' : 'chh',
+        isConsonant: true,
+        isConjunct: true,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: false,
+        originalChar: ch,
+      });
+      i += 2;
+      if (chars[i + 1] === VIRAMA) {
+        units[units.length - 1].hasTrailingVirama = true;
+        i++;
+      } else if (chars[i + 1] && isMatra(chars[i + 1])) {
+        units[units.length - 1].text += matraMap[chars[i + 1]];
+        units[units.length - 1].hasExplicitVowel = true;
+        i++;
       }
       continue;
     }
 
     if (isConsonant(ch)) {
-      // Check nukta combo
+      let roman = consonantMap[ch];
       let j = i + 1;
       if (chars[j] === NUKTA) {
-        if (ch === '\u0A9C') out += 'z'; // ઝ/જ઼
-        else if (ch === '\u0AAB') out += 'f'; // ફ઼
-        else out += consonantMap[ch];
+        if (ch === '\u0A9C') roman = 'z';
+        else if (ch === '\u0AAB') roman = 'f';
         j++;
-      } else {
-        out += consonantMap[ch];
       }
 
-      const afterCons = chars[j];
+      const unit: SyllableUnit = {
+        text: roman,
+        isConsonant: true,
+        isConjunct: false,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: false,
+        originalChar: ch,
+      };
 
-      if (afterCons === VIRAMA) {
-        // Halant suppresses inherent vowel
+      if (chars[j] === VIRAMA) {
+        unit.hasTrailingVirama = true;
         i = j;
-        continue;
-      }
-
-      if (afterCons && isMatra(afterCons)) {
-        out += matraMap[afterCons];
+      } else if (chars[j] && isMatra(chars[j])) {
+        unit.text += matraMap[chars[j]];
+        unit.hasExplicitVowel = true;
         i = j;
-        continue;
-      }
-
-      // Inherent 'a' logic (smart Gujarati schwa deletion)
-      const remainingLetters = chars.slice(j).filter((c) => isGujaratiLetter(c)).length;
-
-      if (remainingLetters === 0) {
-        // Final consonant: drop schwa in modern Gujarati (કેમ -> kem, ઘર -> ghar)
-        // Exception: single consonant word like ક -> ka
-        if (totalLetters === 1) {
-          out += 'a';
-        }
       } else {
-        // Check if next consonant is final without matra and prev already had a vowel
-        const nextIsSingleFinal =
-          afterCons &&
-          isConsonant(afterCons) &&
-          remainingLetters === 1 &&
-          !isMatra(chars[j + 1] || '') &&
-          chars[j + 1] !== VIRAMA;
-
-        // If 3+ letters and current is an internal bare consonant before a matra-bearing syllable (e.g., ગુજરાત -> gujrat, ખબર -> khabar)
-        const nextHasMatra =
-          afterCons &&
-          isConsonant(afterCons) &&
-          (isMatra(chars[j + 1] || '') || chars[j + 1] === ANUSVARA);
-
-        if (totalLetters >= 3 && !nextIsSingleFinal && nextHasMatra && i >= 1) {
-          // Check if previous char was a bare consonant (already produced 'a')
-          const prevChar = chars[i - 1];
-          const prevHadVowel =
-            prevChar && (isMatra(prevChar) || isIndependentVowel(prevChar) || isConsonant(prevChar));
-          if (prevHadVowel && ch !== '\u0AAF' && ch !== '\u0AB0' && ch !== '\u0AB5' && ch !== '\u0AB9') {
-            // Skip medial schwa in words like પગાર -> pagar? Actually પગાર keeps 'a' after પ, drops in સમજ -> samaj, બદલો -> badlo
-            const prevWasConsWithMatra = i >= 2 && isMatra(chars[i - 1]);
-            if (prevWasConsWithMatra) {
-              // e.g. મોકલો -> moklo, દીકરી -> dikri
-              i = j - 1;
-              continue;
-            }
-          }
-        }
-
-        out += 'a';
+        i = j - 1;
       }
-
-      i = j - 1;
+      units.push(unit);
       continue;
     }
 
     if (isMatra(ch)) {
-      out += matraMap[ch];
+      if (units.length > 0 && !units[units.length - 1].hasExplicitVowel) {
+        units[units.length - 1].text += matraMap[ch];
+        units[units.length - 1].hasExplicitVowel = true;
+      } else {
+        units.push({
+          text: matraMap[ch],
+          isConsonant: false,
+          isConjunct: false,
+          hasExplicitVowel: true,
+          hasTrailingVirama: false,
+          hasAnusvara: false,
+          isDigitOrOther: false,
+          originalChar: ch,
+        });
+      }
       continue;
     }
 
-    out += ch;
+    units.push({
+      text: ch,
+      isConsonant: false,
+      isConjunct: false,
+      hasExplicitVowel: false,
+      hasTrailingVirama: false,
+      hasAnusvara: false,
+      isDigitOrOther: true,
+      originalChar: ch,
+    });
+  }
+
+  // Decide inherent 'a' for each bare consonant (right-to-left Ohala schwa deletion)
+  const keepSchwa = new Array<boolean>(units.length).fill(false);
+  const letterCount = units.filter((u) => !u.isDigitOrOther).length;
+
+  for (let i = units.length - 1; i >= 0; i--) {
+    const u = units[i];
+    if (!u.isConsonant || u.hasExplicitVowel || u.hasTrailingVirama) continue;
+
+    // Single consonant word (e.g. ક -> ka) always keeps 'a'
+    if (letterCount === 1) {
+      keepSchwa[i] = true;
+      continue;
+    }
+
+    const prev = units[i - 1];
+    const next = units[i + 1];
+
+    // If anusvara sits directly on this bare consonant (e.g., પંખ -> pankh, રંગ -> rang), keep 'a'
+    if (u.hasAnusvara) {
+      keepSchwa[i] = true;
+      continue;
+    }
+
+    // Final consonant: drop schwa EXCEPT when preceded by a half-consonant cluster (e.g. લગ્ન -> lagna, મિત્ર -> mitra)
+    if (!next || next.isDigitOrOther) {
+      if ((prev && prev.hasTrailingVirama) || u.isConjunct) {
+        keepSchwa[i] = true;
+      } else {
+        keepSchwa[i] = false;
+      }
+      continue;
+    }
+
+    // Medial/initial bare consonant: check if next syllable has a vowel (explicit OR kept inherent 'a')
+    const prevIsCluster = prev && prev.hasTrailingVirama;
+    const prevHasVowel =
+      prev && !prev.isDigitOrOther && (prev.hasExplicitVowel || (!prev.hasTrailingVirama && prev.isConsonant));
+    const nextHasVowel = next.hasExplicitVowel || keepSchwa[i + 1];
+
+    if (!prev || prevIsCluster) {
+      // Word-initial or post-cluster bare consonant always keeps 'a' (e.g., કર -> kar, પ્રથમ -> pratham)
+      keepSchwa[i] = true;
+    } else if (prevHasVowel && nextHasVowel && !next.hasTrailingVirama) {
+      // Ohala medial schwa deletion! (સરખું -> sarkhu, કરવા -> karva, ગમતું -> gamtu, તકલીફ -> taklif)
+      keepSchwa[i] = false;
+    } else {
+      keepSchwa[i] = true;
+    }
+  }
+
+  // Assemble output string with context-aware anusvara
+  let out = '';
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i];
+    out += u.text;
+    if (u.isConsonant && !u.hasExplicitVowel && !u.hasTrailingVirama && keepSchwa[i]) {
+      out += 'a';
+    }
+    if (u.hasAnusvara) {
+      const next = units[i + 1];
+      const isEnd = !next || next.isDigitOrOther;
+      if (isEnd) {
+        if (style === 'detailed') {
+          out += 'n';
+        }
+        // In casual Gujlish, trailing anusvara on verbs/pronouns is soft/silent (હું -> hu, સરખું -> sarkhu)
+      } else if (next.isConsonant && NASAL_CONSONANTS.has(next.originalChar)) {
+        // Avoid doubled nasal like હંમેશા -> hammesha
+      } else if (next.isConsonant && LABIAL_CONSONANTS.has(next.originalChar)) {
+        out += 'm';
+      } else {
+        out += 'n';
+      }
+    }
   }
 
   return out;
@@ -656,7 +1251,6 @@ function transliterateGujaratiWord(word: string, options: TransliterationOptions
   const baseDict = options.spellingStyle === 'detailed' ? DETAILED_DICTIONARY : CASUAL_DICTIONARY;
   if (baseDict[word]) return baseDict[word];
 
-  // Try stripping zero-width joiners or trailing nukta
   const cleaned = word.replace(/[\u200C\u200D]/g, '');
   if (options.customDictionary[cleaned]) return options.customDictionary[cleaned];
   if (baseDict[cleaned]) return baseDict[cleaned];
@@ -683,12 +1277,10 @@ function applyCasing(text: string, mode: CasingMode): string {
         })
         .join('');
     case 'sentence':
-    default: {
-      // Capitalize first letter of text and after sentence terminators
+    default:
       return text
         .toLowerCase()
         .replace(/(^\s*[a-z])|([.!?।]\s+[a-z])|(\n\s*[a-z])/g, (m) => m.toUpperCase());
-    }
   }
 }
 
@@ -698,19 +1290,114 @@ export function transliterateGujaratiToGujlish(
 ): string {
   if (!input) return '';
 
-  // Split into contiguous Gujarati word chunks vs non-Gujarati runs
   const segments = input.match(/[\u0A80-\u0AFF]+|[^\u0A80-\u0AFF]+/g) || [];
   const raw = segments
     .map((seg) => {
       if (isGujaratiChar(seg[0])) {
         return transliterateGujaratiWord(seg, options);
       }
-      // Replace Gujarati danda inside punctuation runs
       return seg.replace(/\u0964/g, '.').replace(/\u0965/g, '.');
     })
     .join('');
 
   return applyCasing(raw, options.casing);
+}
+
+/**
+ * Returns 1–3 alternate natural Gujlish spellings for the active Gujarati word
+ * so users can tap to swap spellings in one tap (e.g., cho <-> chho, bahu <-> bau).
+ */
+export function getWordAlternates(
+  guWord: string,
+  currentRoman: string,
+  options: TransliterationOptions
+): string[] {
+  if (!guWord || !isGujaratiChar(guWord[0])) return [];
+  const alts = new Set<string>();
+
+  const otherStyle: SpellingStyle = options.spellingStyle === 'casual' ? 'detailed' : 'casual';
+  const other = transliterateGujaratiWord(guWord, { ...options, spellingStyle: otherStyle, customDictionary: {} });
+  if (other && other.toLowerCase() !== currentRoman.toLowerCase()) {
+    alts.add(other);
+  }
+
+  const POPULAR_ALTS: Record<string, string[]> = {
+    'છો': ['chho', 'cho'],
+    'છે': ['chhe', 'che'],
+    'છું': ['chhu', 'chhun', 'chu'],
+    'હું': ['hun', 'hoon', 'hu'],
+    'શું': ['su', 'shu', 'shun'],
+    'બહુ': ['bau', 'bov', 'bahu'],
+    'જોઈએ': ['joye', 'joie'],
+    'માં': ['ma', 'mah', 'maa'],
+    'મજામાં': ['majaamaa', 'majamaa'],
+    'આમાં': ['ama', 'aama'],
+    'આને': ['ane', 'aane'],
+    'કરવા': ['karwa', 'karva'],
+    'સારું': ['saaru', 'saru'],
+    'નથી': ['nathee', 'nathi'],
+    'ખૂબ': ['khoob', 'khub'],
+    'આભાર': ['abhar', 'aabhar'],
+    'આવજો': ['avjo', 'aavjo'],
+    'આવું': ['avu', 'aavun'],
+    'જાઉં': ['jaaun', 'jau'],
+    'સરખું': ['sarkhun', 'sarkhu'],
+    'કેમ': ['km', 'kem'],
+    'હંમેશા': ['hamesha', 'hammesha'],
+    'શુભેચ્છા': ['shubhechchha', 'shubhechha'],
+    'લગ્ન': ['lagna', 'lagn'],
+  };
+
+  for (const cand of POPULAR_ALTS[guWord] || []) {
+    if (cand.toLowerCase() !== currentRoman.toLowerCase()) {
+      alts.add(cand);
+    }
+  }
+
+  if (options.customDictionary[guWord]) {
+    const builtIn = transliterateGujaratiWord(guWord, { ...options, customDictionary: {} });
+    if (builtIn && builtIn.toLowerCase() !== currentRoman.toLowerCase()) {
+      alts.add(builtIn);
+    }
+  }
+
+  return Array.from(alts).slice(0, 3);
+}
+
+/**
+ * Predicts matching Gujarati words from the built-in 500+ word dictionary
+ * as the user types a prefix (like Gboard predictive bar!).
+ */
+export function getPredictiveWords(prefix: string, customDict: Record<string, string>): string[] {
+  const clean = prefix.trim();
+  if (!clean) return SUGGESTION_WORDS;
+
+  const matches: string[] = [];
+  const seen = new Set<string>();
+
+  for (const w of Object.keys(customDict)) {
+    if (w.startsWith(clean) && !seen.has(w)) {
+      matches.push(w);
+      seen.add(w);
+    }
+  }
+
+  for (const w of SUGGESTION_WORDS) {
+    if (w.startsWith(clean) && !seen.has(w)) {
+      matches.push(w);
+      seen.add(w);
+    }
+  }
+
+  for (const w of Object.keys(CASUAL_DICTIONARY)) {
+    if (matches.length >= 12) break;
+    if (w.startsWith(clean) && !seen.has(w)) {
+      matches.push(w);
+      seen.add(w);
+    }
+  }
+
+  return matches.length > 0 ? matches.slice(0, 12) : SUGGESTION_WORDS.slice(0, 10);
 }
 
 export interface LetterToken {
@@ -735,16 +1422,24 @@ export interface QuickPhrase {
 export const QUICK_PHRASES: QuickPhrase[] = [
   { gu: 'કેમ છો?', meaningHi: 'कैसे हो?', meaningEn: 'How are you?' },
   { gu: 'હું મજામાં છું', meaningHi: 'मैं ठीक हूँ', meaningEn: 'I am doing well' },
+  { gu: 'શું ચાલે છે?', meaningHi: 'क्या चल रहा है?', meaningEn: 'What is going on?' },
   { gu: 'તમે શું કરો છો?', meaningHi: 'आप क्या कर रहे हैं?', meaningEn: 'What are you doing?' },
+  { gu: 'એકદમ મસ્ત!', meaningHi: 'एकदम बढ़िया!', meaningEn: 'Totally awesome!' },
+  { gu: 'જય શ્રી કૃષ્ણ', meaningHi: 'जय श्री कृष्ण', meaningEn: 'Jay Shree Krishna' },
   { gu: 'શુભ સવાર', meaningHi: 'सुप्रभात', meaningEn: 'Good morning' },
   { gu: 'શુભ રાત્રિ', meaningHi: 'शुभ रात्रि', meaningEn: 'Good night' },
-  { gu: 'જય શ્રી કૃષ્ણ', meaningHi: 'जय श्री कृष्ण', meaningEn: 'Jay Shree Krishna' },
-  { gu: 'તમારું નામ શું છે?', meaningHi: 'आपका नाम क्या है?', meaningEn: 'What is your name?' },
-  { gu: 'આવજો, ફરી મળીએ', meaningHi: 'अलविदा, फिर मिलते हैं', meaningEn: 'Bye, see you again' },
-  { gu: 'ખૂબ ખૂબ આભાર', meaningHi: 'बहुत बहुत धन्यवाद', meaningEn: 'Thank you very much' },
   { gu: 'જમ્યા કે નહીં?', meaningHi: 'खाना खाया या नहीं?', meaningEn: 'Have you eaten?' },
-  { gu: 'ઘરે પહોંચીને ફોન કરજો', meaningHi: 'घर पहुँचकर फोन करना', meaningEn: 'Call when you reach home' },
+  { gu: 'તમારું નામ શું છે?', meaningHi: 'आपका नाम क्या है?', meaningEn: 'What is your name?' },
+  { gu: 'આવજો, કાલે મળીએ', meaningHi: 'अलविदा, कल मिलते हैं', meaningEn: 'Bye, see you tomorrow' },
+  { gu: 'ખૂબ ખૂબ આભાર', meaningHi: 'बहुत बहुत धन्यवाद', meaningEn: 'Thank you very much' },
   { gu: 'બધું બરાબર છે', meaningHi: 'सब ठीक है', meaningEn: 'Everything is fine' },
+  { gu: 'હમણાં ફોન કરું છું', meaningHi: 'अभी फोन करता हूँ', meaningEn: 'Calling you right now' },
+  { gu: 'ઘરે પહોંચીને ફોન કરજો', meaningHi: 'घर पहुँचकर फोन करना', meaningEn: 'Call when you reach home' },
+  { gu: 'થોડું કામ છે, પછી વાત કરીએ', meaningHi: 'थोड़ा काम है, बाद में बात करते हैं', meaningEn: 'Busy with work, talk later' },
+  { gu: 'આને સરખું કરો', meaningHi: 'इसे ठीक करो', meaningEn: 'Fix this properly' },
+  { gu: 'મજા આવી ગઈ!', meaningHi: 'मज़ा आ गया!', meaningEn: 'Had a great time!' },
+  { gu: 'જન્મદિવસની ખૂબ ખૂબ શુભેચ્છા', meaningHi: 'जन्मदिन की शुभकामनाएँ', meaningEn: 'Happy Birthday' },
+  { gu: 'ચિંતા ના કરો, બધું થઈ જશે', meaningHi: 'चिंता मत करो, सब हो जाएगा', meaningEn: 'Do not worry, it will work out' },
 ];
 
 export const SUGGESTION_WORDS = [
@@ -757,11 +1452,15 @@ export const SUGGESTION_WORDS = [
   'હું',
   'શું',
   'કરો',
+  'બહુ',
+  'આને',
+  'સરખું',
   'આજે',
   'કાલે',
+  'હમણાં',
   'બરાબર',
   'નમસ્તે',
   'આવજો',
-  'ખબર',
+  'જોઈએ',
   'જલ્દી',
 ];

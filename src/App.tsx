@@ -24,6 +24,7 @@ import {
   CasingMode,
   SpellingStyle,
   getLetterBreakdown,
+  getWordAlternates,
   transliterateGujaratiToGujlish,
 } from './utils/gujaratiTransliterator';
 import { UI_COPY, UiLanguage } from './utils/uiStrings';
@@ -180,6 +181,34 @@ export default function App() {
     return clampedPos > 0 ? inputText.slice(clampedPos - 1, clampedPos) : '';
   }, [inputText, cursorPos]);
 
+  const activeWordInfo = useMemo(() => {
+    const clampedPos = Math.min(Math.max(0, cursorPos), inputText.length);
+    const isGu = (ch: string) => {
+      const code = ch.charCodeAt(0);
+      return code >= 0x0a80 && code <= 0x0aff;
+    };
+    let start = clampedPos;
+    while (start > 0 && isGu(inputText[start - 1])) start--;
+    let end = clampedPos;
+    while (end < inputText.length && isGu(inputText[end])) end++;
+    if (start === end) return null;
+    const word = inputText.slice(start, end);
+    return { word, start, end };
+  }, [inputText, cursorPos]);
+
+  const activeWordRoman = useMemo(() => {
+    if (!activeWordInfo) return '';
+    return transliterateGujaratiToGujlish(activeWordInfo.word, {
+      ...options,
+      casing: 'lower',
+    });
+  }, [activeWordInfo, options]);
+
+  const activeWordAlts = useMemo(() => {
+    if (!activeWordInfo) return [];
+    return getWordAlternates(activeWordInfo.word, activeWordRoman, options);
+  }, [activeWordInfo, activeWordRoman, options]);
+
   const showToast = (msg: string) => {
     setToast(msg);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -250,12 +279,37 @@ export default function App() {
     });
   };
 
-  const insertWordSmart = (word: string) => {
+  const handleReplaceActiveWord = (word: string) => {
     const el = textareaRef.current;
+    if (activeWordInfo) {
+      const before = inputText.slice(0, activeWordInfo.start);
+      const after = inputText.slice(activeWordInfo.end);
+      const needsTrailingSpace = after.length === 0 || !/^\s/.test(after);
+      const insertion = `${word}${needsTrailingSpace ? ' ' : ''}`;
+      const next = before + insertion + after;
+      const nextPos = before.length + insertion.length;
+      setInputText(next);
+      setCursorPos(nextPos);
+      window.requestAnimationFrame(() => {
+        if (el) {
+          el.focus();
+          el.setSelectionRange(nextPos, nextPos);
+        }
+      });
+      return;
+    }
+
     const start = el?.selectionStart ?? inputText.length;
     const before = inputText.slice(0, start);
     const needsLeadingSpace = before.length > 0 && !/\s$/.test(before);
     insertAtCursor(`${needsLeadingSpace ? ' ' : ''}${word} `);
+  };
+
+  const handleApplyAlternate = (chosenRoman: string) => {
+    if (!activeWordInfo) return;
+    const gu = activeWordInfo.word;
+    setCustomDict((prev) => ({ ...prev, [gu]: chosenRoman }));
+    showToast(`${gu} → ${chosenRoman}`);
   };
 
   const handleBackspace = () => {
@@ -501,21 +555,38 @@ export default function App() {
                     {gujlishOutput}
                   </span>
 
-                  {letterTokens.length > 0 && prefs.casing !== 'spaced' && (
-                    <div className="hidden sm:flex items-center gap-1 pl-2 border-l border-[#CBD5E1]">
-                      {letterTokens.map((tok, idx) =>
-                        tok.isSpace ? (
-                          <span key={idx} className="w-1.5" aria-hidden="true" />
-                        ) : (
-                          <span
-                            key={idx}
-                            className="font-mono text-[10px] font-semibold text-[#334155] bg-white border border-[#CBD5E1] rounded min-w-[18px] h-[20px] px-0.5 inline-flex items-center justify-center"
-                          >
-                            {tok.char}
-                          </span>
-                        )
-                      )}
+                  {activeWordAlts.length > 0 && activeWordInfo ? (
+                    <div className="flex items-center gap-1 pl-2 border-l border-[#CBD5E1] shrink-0">
+                      {activeWordAlts.map((alt) => (
+                        <button
+                          key={alt}
+                          type="button"
+                          onClick={() => handleApplyAlternate(alt)}
+                          title={`${activeWordInfo.word} → ${alt}`}
+                          className="h-[24px] px-2 rounded-md bg-white border border-[#0B5D6B]/30 text-[#0B5D6B] hover:bg-[#0B5D6B] hover:text-white text-[11px] font-semibold font-mono whitespace-nowrap transition-colors cursor-pointer"
+                        >
+                          {alt}
+                        </button>
+                      ))}
                     </div>
+                  ) : (
+                    letterTokens.length > 0 &&
+                    prefs.casing !== 'spaced' && (
+                      <div className="hidden sm:flex items-center gap-1 pl-2 border-l border-[#CBD5E1]">
+                        {letterTokens.map((tok, idx) =>
+                          tok.isSpace ? (
+                            <span key={idx} className="w-1.5" aria-hidden="true" />
+                          ) : (
+                            <span
+                              key={idx}
+                              className="font-mono text-[10px] font-semibold text-[#334155] bg-white border border-[#CBD5E1] rounded min-w-[18px] h-[20px] px-0.5 inline-flex items-center justify-center"
+                            >
+                              {tok.char}
+                            </span>
+                          )
+                        )}
+                      </div>
+                    )
                   )}
                 </div>
               ) : (
@@ -629,10 +700,13 @@ export default function App() {
         {keyboardOpen && (
           <GujaratiKeyboard
             lastChar={lastCharBeforeCursor}
+            activeWordPrefix={activeWordInfo?.word ?? ''}
+            customDictionary={customDict}
+            transliterationOptions={options}
             showHints={prefs.showHints}
             soundEnabled={prefs.soundEnabled}
             onInsert={insertAtCursor}
-            onInsertWord={insertWordSmart}
+            onReplaceActiveWord={handleReplaceActiveWord}
             onBackspace={handleBackspace}
             onEnter={() => insertAtCursor('\n')}
             onSend={handleSend}
