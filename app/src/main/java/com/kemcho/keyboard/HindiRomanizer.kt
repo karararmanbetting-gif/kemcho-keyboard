@@ -224,6 +224,20 @@ object HindiRomanizer {
         return CONSONANTS_CASUAL.containsKey(c)
     }
 
+    @Volatile
+    private var externalDictionary: Map<String, String> = emptyMap()
+
+    fun setExternalDictionary(words: Map<String, String>) {
+        externalDictionary = words
+    }
+
+    fun totalDictionarySize(): Int {
+        val keys = HashSet<String>(CASUAL_DICTIONARY.keys)
+        keys.addAll(externalDictionary.keys)
+        keys.addAll(SmartAcronymEngine.HINDI_EXACT_ACRONYMS.keys)
+        return keys.size
+    }
+
     fun romanizeWord(
         word: String,
         mode: GujaratiRomanizer.Mode = GujaratiRomanizer.Mode.CASUAL,
@@ -240,6 +254,12 @@ object HindiRomanizer {
         val activeDict = if (mode == GujaratiRomanizer.Mode.FORMAL) FORMAL_DICTIONARY else CASUAL_DICTIONARY
         val match = activeDict[cleaned]
         if (match != null) return match
+
+        val exactAcronym = SmartAcronymEngine.getExactAcronym(cleaned, isHindi = true)
+        if (exactAcronym != null) return exactAcronym
+
+        val extMatch = externalDictionary[cleaned]
+        if (extMatch != null) return extMatch
 
         return romanizeAlgorithmic(cleaned, mode)
     }
@@ -291,10 +311,14 @@ object HindiRomanizer {
         val isCustom = customOverrides.containsKey(cleaned) || customOverrides.containsKey(hindiWord)
         val correction = if (isCustom) null else ORTHOGRAPHY_CORRECTIONS[cleaned]
 
+        val exactAcronym = SmartAcronymEngine.getExactAcronym(cleaned, isHindi = true)
+        val decodedAcronym = if (exactAcronym == null) SmartAcronymEngine.decodeAcronym(cleaned, isHindi = true) else null
+        val inAnyDict = activeDict.containsKey(cleaned) || externalDictionary.containsKey(cleaned) || exactAcronym != null
+
         val status = when {
             isCustom -> GujaratiRomanizer.SpellStatus.CUSTOM
             correction != null -> GujaratiRomanizer.SpellStatus.CORRECTION_AVAILABLE
-            activeDict.containsKey(cleaned) -> GujaratiRomanizer.SpellStatus.VALID
+            inAnyDict -> GujaratiRomanizer.SpellStatus.VALID
             else -> GujaratiRomanizer.SpellStatus.UNKNOWN
         }
 
@@ -314,6 +338,21 @@ object HindiRomanizer {
         }
         tryAdd(roman, cleaned, roman, false)
 
+        if (exactAcronym != null) {
+            val phonetic = romanizeAlgorithmic(cleaned, mode)
+            if (!phonetic.equals(exactAcronym, ignoreCase = true)) {
+                tryAdd(phonetic, cleaned, phonetic, false)
+            }
+        }
+        if (decodedAcronym != null && !activeDict.containsKey(cleaned) && !externalDictionary.containsKey(cleaned)) {
+            tryAdd(decodedAcronym, cleaned, decodedAcronym, false)
+        }
+
+        val singleLetter = SmartAcronymEngine.getSingleLetter(cleaned, isHindi = true)
+        if (singleLetter != null) {
+            tryAdd(singleLetter, cleaned, singleLetter, false)
+        }
+
         val triggers = ORTHOGRAPHY_TRIGGERS[cleaned]
         if (triggers != null) {
             for (t in triggers) {
@@ -325,8 +364,14 @@ object HindiRomanizer {
 
         if (slots.size < 3) {
             val matches = ArrayList<Pair<String, String>>()
+            val seenHi = HashSet<String>()
             for ((k, v) in activeDict) {
-                if (k != cleaned && k.startsWith(cleaned)) {
+                if (k != cleaned && k.startsWith(cleaned) && seenHi.add(k)) {
+                    matches.add(k to v)
+                }
+            }
+            for ((k, v) in externalDictionary) {
+                if (k != cleaned && k.startsWith(cleaned) && seenHi.add(k)) {
                     matches.add(k to v)
                 }
             }

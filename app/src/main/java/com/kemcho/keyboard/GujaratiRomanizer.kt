@@ -1170,7 +1170,113 @@ object GujaratiRomanizer {
         "કર્મ" to "karm",
         "પર્વત" to "parvat",
         "દર્શન" to "darshan",
-        "સંપૂર્ણ" to "sampurna"
+        "સંપૂર્ણ" to "sampurna",
+        "ઓલ" to "all",
+        "ઑલ" to "all",
+        "ઓલરાઇટ" to "alright",
+        "ઓલરેડી" to "already",
+        "ઓલવેઝ" to "always",
+        "ઑફિસ" to "office",
+        "ઑનલાઇન" to "online",
+        "ઑનલાઈન" to "online",
+        "ઑર્ડર" to "order",
+        "ઑપ્શન" to "option",
+        "ઑટો" to "auto",
+        "ઑક્ટોબર" to "october",
+        "કૉલ" to "call",
+        "મૉલ" to "mall",
+        "હૉલ" to "hall",
+        "બૉલ" to "ball",
+        "બૉક્સ" to "box",
+        "શૉપ" to "shop",
+        "જૉબ" to "job",
+        "ટૉપ" to "top",
+        "લૉક" to "lock",
+        "રૉંગ" to "wrong",
+        "ડૉક્ટર" to "doctor",
+        "કૉલેજ" to "college",
+        "ફૉટો" to "photo",
+        "હૉસ્પિટલ" to "hospital",
+        "સૉફ્ટવેર" to "software",
+        "લૅપટૉપ" to "laptop",
+        "ઍપ" to "app",
+        "એપ" to "app",
+        "ઍડ" to "add",
+        "બૅંક" to "bank",
+        "મૅસેજ" to "message",
+        "કૅમેરા" to "camera",
+        "બૅગ" to "bag",
+        "બૅડ" to "bad",
+        "સૅડ" to "sad",
+        "રૅડી" to "ready",
+        "હૅપી" to "happy",
+        "ટૅક્સી" to "taxi",
+        "થૅંક્યુ" to "thank you",
+        "જીમેલ" to "gmail",
+        "જીમેઈલ" to "gmail",
+        "ઈમેલ" to "email",
+        "ઇમેલ" to "email",
+        "ગુગલ" to "google",
+        "વોટ્સઍપ" to "whatsapp",
+        "ઓટીપી" to "otp",
+        "ઇન્સ્ટોલ" to "install",
+        "અનઇન્સ્ટોલ" to "uninstall",
+        "સર્ચ" to "search",
+        "સબ્સ્ક્રાઇબ" to "subscribe",
+        "સ્ટીકર" to "sticker",
+        "સ્ટીકર્સ" to "stickers",
+        "ઇમોજી" to "emoji",
+        "લોગિન" to "login",
+        "લોગઆઉટ" to "logout",
+        "વાઇફાઇ" to "wifi",
+        "પિનકોડ" to "pincode",
+        "ડિસ્કાઉન્ટ" to "discount",
+        "કન્ફર્મ" to "confirm",
+        "કેન્સલ" to "cancel",
+        "રિક્વેસ્ટ" to "request",
+        "ફોરવર્ડ" to "forward",
+        "કમેન્ટ" to "comment",
+        "સ્ટોરી" to "story",
+        "ઇન્ડિયા" to "india",
+        "મુંબઈ" to "mumbai",
+        "દિલ્હી" to "delhi",
+        "બિલકુલ" to "bilkul",
+        "થેંક્યુ" to "thank you",
+        "ગુડ" to "good",
+        "મોર્નિંગ" to "morning",
+        "નાઇટ" to "night",
+        "નાઈટ" to "night",
+        "હલો" to "hello",
+        "મિસ્ટેક" to "mistake",
+        "બીઝી" to "busy",
+        "ઓન" to "on",
+        "ઓફ" to "off",
+        "ફોર્મ" to "form",
+        "સમસ્યા" to "samasya",
+        "વ્યવસ્થા" to "vyavastha",
+        "અવસ્થા" to "avastha",
+        "સંસ્થા" to "sanstha",
+        "પુસ્તક" to "pustak",
+        "શક્તિ" to "shakti",
+        "ભક્તિ" to "bhakti",
+        "વ્યક્તિ" to "vyakti",
+        "વ્યસ્ત" to "vyast",
+        "સ્પષ્ટ" to "spasht",
+        "સ્થિતિ" to "sthiti",
+        "સ્વપ્ન" to "swapna",
+        "સ્વસ્થ" to "swasth",
+        "મહત્વ" to "mahatva",
+        "પ્રશ્ન" to "prashna",
+        "પ્રયત્ન" to "prayatna",
+        "પ્રકાર" to "prakar",
+        "સ્નેહ" to "sneh",
+        "જન્મ" to "janma",
+        "કાર્ય" to "karya",
+        "સૂર્ય" to "surya",
+        "અર્થ" to "arth",
+        "વ્યર્થ" to "vyarth",
+        "સૃષ્ટિ" to "srushti",
+        "કષ્ટ" to "kasht"
     )
 
     val FORMAL_DICTIONARY: HashMap<String, String> = HashMap(CASUAL_DICTIONARY).apply {
@@ -1227,6 +1333,20 @@ object GujaratiRomanizer {
         return CONSONANTS_CASUAL.containsKey(c)
     }
 
+    @Volatile
+    private var externalDictionary: Map<String, String> = emptyMap()
+
+    fun setExternalDictionary(words: Map<String, String>) {
+        externalDictionary = words
+    }
+
+    fun totalDictionarySize(): Int {
+        val keys = HashSet<String>(CASUAL_DICTIONARY.keys)
+        keys.addAll(externalDictionary.keys)
+        keys.addAll(SmartAcronymEngine.GUJARATI_EXACT_ACRONYMS.keys)
+        return keys.size
+    }
+
     fun romanizeWord(
         word: String,
         mode: Mode = Mode.CASUAL,
@@ -1244,6 +1364,12 @@ object GujaratiRomanizer {
         val activeDict = if (mode == Mode.FORMAL) FORMAL_DICTIONARY else CASUAL_DICTIONARY
         val dictMatch = activeDict[cleaned]
         if (dictMatch != null) return dictMatch
+
+        val exactAcronym = SmartAcronymEngine.getExactAcronym(cleaned, isHindi = false)
+        if (exactAcronym != null) return exactAcronym
+
+        val extMatch = externalDictionary[cleaned]
+        if (extMatch != null) return extMatch
 
         return romanizeAlgorithmic(cleaned, mode)
     }
@@ -1288,6 +1414,19 @@ object GujaratiRomanizer {
         val otherSpelling = romanizeWord(gujaratiWord, otherMode, emptyMap())
         if (otherSpelling.isNotEmpty() && !otherSpelling.equals(currentRoman, ignoreCase = true)) {
             alts.add(otherSpelling)
+        }
+
+        val exactAcronym = SmartAcronymEngine.getExactAcronym(gujaratiWord, isHindi = false)
+        if (exactAcronym != null) {
+            val phonetic = romanizeAlgorithmic(gujaratiWord, mode)
+            if (phonetic.isNotEmpty() && !phonetic.equals(currentRoman, ignoreCase = true)) {
+                alts.add(phonetic)
+            }
+        }
+
+        val singleLetter = SmartAcronymEngine.getSingleLetter(gujaratiWord, isHindi = false)
+        if (singleLetter != null && !singleLetter.equals(currentRoman, ignoreCase = true)) {
+            alts.add(singleLetter)
         }
 
         when (gujaratiWord) {
@@ -1336,6 +1475,10 @@ object GujaratiRomanizer {
             "ઋષિ" -> { alts.add("rishi"); alts.add("rushi") }
             "ઋતુ" -> { alts.add("ritu"); alts.add("rutu") }
             "કૃષ્ણ" -> { alts.add("krushna"); alts.add("krishna") }
+            "ઓલ" -> { alts.add("ol"); alts.add("all") }
+            "ઑલ" -> { alts.add("ol"); alts.add("all") }
+            "જીમેલ" -> { alts.add("gmail.com"); alts.add("@gmail.com") }
+            "ઍપ" -> { alts.add("ep"); alts.add("app") }
         }
 
         if (customOverrides.containsKey(gujaratiWord)) {
@@ -1422,7 +1565,16 @@ object GujaratiRomanizer {
         "હૃ" to listOf("હૃદય"),
         "પૃ" to listOf("પૃથ્વી"),
         "વૃ" to listOf("વૃક્ષ"),
-        "પરિ" to listOf("પરીક્ષા")
+        "પરિ" to listOf("પરીક્ષા"),
+        "ઓ" to listOf("ઓલ", "ઓકે"),
+        "ઑ" to listOf("ઑલ", "ઑફિસ"),
+        "ઍ" to listOf("ઍપ", "ઍડ"),
+        "ઈ" to listOf("ઈમેલ", "ઈશ્વર"),
+        "સમસ" to listOf("સમસ્યા"),
+        "સમસ્" to listOf("સમસ્યા"),
+        "વ્ય" to listOf("વ્યક્તિ", "વ્યવસ્થા"),
+        "પ્રશ" to listOf("પ્રશ્ન"),
+        "સ્પ" to listOf("સ્પષ્ટ")
     )
 
     fun getOrthographyCorrection(word: String): OrthographyCorrection? {
@@ -1501,10 +1653,14 @@ object GujaratiRomanizer {
         val isCustom = customOverrides.containsKey(cleaned) || customOverrides.containsKey(gujaratiWord)
         val correction = if (isCustom) null else getOrthographyCorrection(cleaned)
 
+        val exactAcronym = SmartAcronymEngine.getExactAcronym(cleaned, isHindi = false)
+        val decodedAcronym = if (exactAcronym == null) SmartAcronymEngine.decodeAcronym(cleaned, isHindi = false) else null
+        val inAnyDict = activeDict.containsKey(cleaned) || externalDictionary.containsKey(cleaned) || exactAcronym != null
+
         val status = when {
             isCustom -> SpellStatus.CUSTOM
             correction != null -> SpellStatus.CORRECTION_AVAILABLE
-            activeDict.containsKey(cleaned) -> SpellStatus.VALID
+            inAnyDict -> SpellStatus.VALID
             else -> SpellStatus.UNKNOWN
         }
 
@@ -1524,8 +1680,19 @@ object GujaratiRomanizer {
             tryAddSlot(correction.roman, correction.suggested, correction.roman, true)
         }
 
-        // 2. Live transliterated word for current buffer
+        // 2. Live transliterated word for current buffer (exact acronyms like VC appear here!)
         tryAddSlot(roman, cleaned, roman, false)
+
+        // 2b. If algorithmically decoded acronym (e.g., પીપીટી -> PPT) & word isn't a known native word
+        if (decodedAcronym != null && !activeDict.containsKey(cleaned) && !externalDictionary.containsKey(cleaned)) {
+            tryAddSlot(decodedAcronym, cleaned, decodedAcronym, false)
+        }
+
+        // 2c. If single spoken English letter (e.g. સી -> C, વી -> V), offer uppercase letter in Slot 2
+        val singleLetter = SmartAcronymEngine.getSingleLetter(cleaned, isHindi = false)
+        if (singleLetter != null) {
+            tryAddSlot(singleLetter, cleaned, singleLetter, false)
+        }
 
         // 3. Orthography trigger completions for complex conjunct prefixes (e.g., દ્વા, શૃ, દ્રા, ઋ, ક્ષ)
         val orthoHints = getOrthographySuggestions(cleaned)
@@ -1544,12 +1711,18 @@ object GujaratiRomanizer {
             tryAddSlot(alt, cleaned, alt, false)
         }
 
-        // 5. Prefix predictions from the 950+ built-in dictionary (shortest matches first)
+        // 5. Prefix predictions from built-in + external mega-dictionaries (shortest matches first)
         if (slots.size < 3 && cleaned.isNotEmpty()) {
             val prefixMatches = ArrayList<Pair<String, String>>()
+            val seenGu = HashSet<String>()
             for ((dictGu, dictEn) in activeDict) {
-                if (dictGu != cleaned && dictGu.startsWith(cleaned)) {
+                if (dictGu != cleaned && dictGu.startsWith(cleaned) && seenGu.add(dictGu)) {
                     prefixMatches.add(dictGu to dictEn)
+                }
+            }
+            for ((extGu, extEn) in externalDictionary) {
+                if (extGu != cleaned && extGu.startsWith(cleaned) && seenGu.add(extGu)) {
+                    prefixMatches.add(extGu to extEn)
                 }
             }
             prefixMatches.sortBy { it.first.length }

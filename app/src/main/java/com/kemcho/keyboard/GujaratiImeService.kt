@@ -2,9 +2,11 @@ package com.kemcho.keyboard
 
 import android.Manifest
 import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.Paint
 import android.inputmethodservice.InputMethodService
 import android.os.Build
@@ -26,11 +28,13 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -39,15 +43,18 @@ import androidx.core.content.FileProvider
 import androidx.core.view.inputmethod.EditorInfoCompat
 import androidx.core.view.inputmethod.InputConnectionCompat
 import androidx.core.view.inputmethod.InputContentInfoCompat
+import java.io.File
+import java.util.concurrent.Executors
 
 /**
- * Multi-language Android InputMethodService supporting:
- * - Offline Gujarati-script to natural Romanized Gujarati transliteration
- * - Offline Hindi (Devanagari) to Hinglish transliteration (toggleable pack)
- * - Built-in English QWERTY layout & symbols toggle (no external IME switch required)
- * - Inline live spell-check markers + dynamic 3-slot suggestion strip
- * - Built-in Emoji, Gujarati/Hindi phrase stickers, and HTTPS-fetched GIFs/Stickers
- * - Gujarati voice typing via SpeechRecognizer (gu-IN)
+ * Universal multi-language Android InputMethodService featuring:
+ * - Offline Gujarati-script to Romanized Gujarati transliteration (1,030+ words incl. ઓલ/ઑલ, ઍપ, જીમેલ)
+ * - Offline Hindi (Devanagari) to Hinglish transliteration (toggleable module)
+ * - Built-in English QWERTY + auto-capitalization + double-space period + email/URL smart slots
+ * - Long-press quick popup for @, @gmail.com, .com, .in, ?, !, ₹
+ * - Automatic on-device graphical PNG Stickers & looping animated GIF89a (zero URL/API setup required)
+ * - Live inline spell-check markers + dynamic 3-slot suggestion strip
+ * - Gujarati & Hindi voice typing via SpeechRecognizer
  */
 class GujaratiImeService : InputMethodService() {
 
@@ -64,27 +71,53 @@ class GujaratiImeService : InputMethodService() {
         GIFS
     }
 
+    private enum class FieldKind {
+        NORMAL,
+        EMAIL,
+        URI,
+        PASSWORD,
+        NUMERIC
+    }
+
     private lateinit var prefs: KeyboardPreferences
     private lateinit var langPackManager: LanguagePackManager
     private lateinit var onlineMediaRepo: OnlineMediaRepository
+    private lateinit var stickerGifGenerator: StickerGifGenerator
+    private lateinit var offlineAssets: OfflineAssetStore
+
+    private val mediaExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val previewCache = HashMap<String, Bitmap>()
 
     private var currentMode: GujaratiRomanizer.Mode = GujaratiRomanizer.Mode.CASUAL
     private var activeMode: ActiveMode = ActiveMode.GUJARATI
     private var lastTypingMode: ActiveMode = ActiveMode.GUJARATI
     private var activeMediaTab: MediaTab = MediaTab.EMOJI
-    private var activeGifQuery: String = "Trending"
+    private var activeMediaCategory: String = "All"
+    private var activeFieldKind: FieldKind = FieldKind.NORMAL
+
     private var isShiftLayer: Boolean = false
     private var englishShift: Boolean = false
     private var englishSymbols: Boolean = false
+    private var lastSpaceTapTimeMs: Long = 0L
 
     private var enabledLanguages: List<LanguagePackManager.LanguageCode> =
-        listOf(LanguagePackManager.LanguageCode.GUJARATI, LanguagePackManager.LanguageCode.HINDI, LanguagePackManager.LanguageCode.ENGLISH)
+        listOf(
+            LanguagePackManager.LanguageCode.GUJARATI,
+            LanguagePackManager.LanguageCode.HINDI,
+            LanguagePackManager.LanguageCode.ENGLISH
+        )
     private var customOverrides: Map<String, String> = emptyMap()
     private var gujaratiMergedOverrides: Map<String, String> = emptyMap()
     private var hindiMergedOverrides: Map<String, String> = emptyMap()
 
     private val wordBuffer = StringBuilder()
     private val slotCommitValues = arrayOfNulls<String>(3)
+    private val slotAppendSpace = booleanArrayOf(true, true, true)
+    private val slotDeleteBeforeChars = intArrayOf(0, 0, 0)
+    private var lastCommittedWord: String = ""
+    private var cachedClipboardText: String? = null
+    private var activePopup: PopupWindow? = null
 
     private lateinit var keyboardRoot: View
     private lateinit var tvPreviewGujarati: TextView
@@ -144,14 +177,18 @@ class GujaratiImeService : InputMethodService() {
 
     private data class KeyItem(val label: String, val value: String = label, val hint: String? = null)
 
-    // Gujarati key layers
+    // Gujarati top bar: HALF-LETTER (અડધો ્) FIRST so it is always visible without scrolling!
     private val guMatraKeys = listOf(
+        KeyItem("્", "્", "અડધો"),
         KeyItem("ા", "ા", "aa"), KeyItem("િ", "િ", "i"), KeyItem("ી", "ી", "ee"),
         KeyItem("ુ", "ુ", "u"), KeyItem("ૂ", "ૂ", "oo"), KeyItem("ે", "ે", "e"),
         KeyItem("ૈ", "ૈ", "ai"), KeyItem("ો", "ો", "o"), KeyItem("ૌ", "ૌ", "au"),
-        KeyItem("ં", "ં", "n/m"), KeyItem("્", "્", "half"), KeyItem("ૃ", "ૃ", "ru"),
+        KeyItem("ૉ", "ૉ", "o"), KeyItem("ૅ", "ૅ", "ae"), KeyItem("ં", "ં", "n/m"),
+        KeyItem("ૃ", "ૃ", "ru"), KeyItem("ઃ", "ઃ", "h"),
+        KeyItem("ઓ", "ઓ", "o/all"), KeyItem("ઑ", "ઑ", "all"), KeyItem("ઍ", "ઍ", "ae"),
         KeyItem("ઋ", "ઋ", "ru"), KeyItem("દ્રા", "દ્રા", "dra"),
-        KeyItem("દ્વા", "દ્વા", "dwa"), KeyItem("શૃ", "શૃ", "shru")
+        KeyItem("દ્વા", "દ્વા", "dwa"), KeyItem("શૃ", "શૃ", "shru"),
+        KeyItem("@", "@", "mail"), KeyItem("?", "?", "ask"), KeyItem("₹", "₹", "rs")
     )
 
     private val guRow1 = listOf(
@@ -188,19 +225,21 @@ class GujaratiImeService : InputMethodService() {
     )
 
     private val guMoreRow3 = listOf(
-        KeyItem("ળ", "ળ", "l"), KeyItem("ષ", "ષ", "sh"), KeyItem("ક્ષ", "ક્ષ", "ksh"),
-        KeyItem("જ્ઞ", "જ્ઞ", "gn"), KeyItem("ત્ર", "ત્ર", "tr"), KeyItem("શ્ર", "શ્ર", "shr"),
-        KeyItem("?"), KeyItem("!"), KeyItem("-")
+        KeyItem("ઑ", "ઑ", "o"), KeyItem("ઍ", "ઍ", "ae"), KeyItem("ળ", "ળ", "l"),
+        KeyItem("ષ", "ષ", "sh"), KeyItem("ક્ષ", "ક્ષ", "ksh"), KeyItem("જ્ઞ", "જ્ઞ", "gn"),
+        KeyItem("ત્ર", "ત્ર", "tr"), KeyItem("શ્ર", "શ્ર", "shr"), KeyItem("@")
     )
 
-    // Hindi (Devanagari) key layers
+    // Hindi (Devanagari) key layers: HALF-LETTER (आधा ्) FIRST!
     private val hiMatraKeys = listOf(
+        KeyItem("्", "्", "आधा"),
         KeyItem("ा", "ा", "aa"), KeyItem("ि", "ि", "i"), KeyItem("ी", "ी", "ee"),
         KeyItem("ु", "ु", "u"), KeyItem("ू", "ू", "oo"), KeyItem("े", "े", "e"),
         KeyItem("ै", "ै", "ai"), KeyItem("ो", "ो", "o"), KeyItem("ौ", "ौ", "au"),
-        KeyItem("ं", "ं", "n/m"), KeyItem("ँ", "ँ", "n"), KeyItem("्", "्", "half"),
+        KeyItem("ं", "ं", "n/m"), KeyItem("ँ", "ँ", "n"),
         KeyItem("ृ", "ृ", "ri"), KeyItem("ऋ", "ऋ", "ri"), KeyItem("क्ष", "क्ष", "ksh"),
-        KeyItem("श्रृ", "श्रृ", "shri")
+        KeyItem("श्रृ", "श्रृ", "shri"), KeyItem("@", "@", "mail"), KeyItem("?", "?", "ask"),
+        KeyItem("₹", "₹", "rs")
     )
 
     private val hiRow1 = listOf(
@@ -236,26 +275,41 @@ class GujaratiImeService : InputMethodService() {
     private val hiMoreRow3 = listOf(
         KeyItem("ड़", "ड़", "d"), KeyItem("ष", "ष", "sh"), KeyItem("क्ष", "क्ष", "ksh"),
         KeyItem("ज्ञ", "ज्ञ", "gy"), KeyItem("त्र", "त्र", "tr"), KeyItem("श्र", "श्र", "shr"),
-        KeyItem("?"), KeyItem("!"), KeyItem("-")
+        KeyItem("?"), KeyItem("!"), KeyItem("@")
     )
 
-    // English QWERTY & Symbols
+    // English QWERTY & Symbols (complete with @, _, -, /, ?, !, ₹)
     private val englishNumbers = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0")
     private val englishRow1 = listOf("q", "w", "e", "r", "t", "y", "u", "i", "o", "p")
     private val englishRow2 = listOf("a", "s", "d", "f", "g", "h", "j", "k", "l")
     private val englishRow3 = listOf("z", "x", "c", "v", "b", "n", "m")
     private val englishSymRow1 = listOf("!", "@", "#", "$", "%", "^", "&", "*", "(", ")")
-    private val englishSymRow2 = listOf("-", "_", "=", "+", "[", "]", ";", ":", "\"")
-    private val englishSymRow3 = listOf("'", ",", "?", "/", "\\", "<", ">")
-    private val englishQuickSlots = listOf("ok", "thanks", "please")
+    private val englishSymRow2 = listOf("-", "_", "=", "+", "/", ":", ";", "\"", "₹")
+    private val englishSymRow3 = listOf("'", ",", "?", "\\", "<", ">", "~")
 
-    private val gifQueries = listOf("Trending", "Kem cho", "Happy", "Thanks", "Funny", "GM")
+    private val quickDotPopupItems = listOf("@", "@gmail.com", ".com", ".in", "?", "!", "₹")
 
     override fun onCreate() {
         super.onCreate()
         prefs = KeyboardPreferences(this)
         langPackManager = LanguagePackManager(this)
         onlineMediaRepo = OnlineMediaRepository(this)
+        stickerGifGenerator = StickerGifGenerator(this)
+        offlineAssets = OfflineAssetStore(this)
+        mediaExecutor.execute {
+            offlineAssets.loadAll()
+            GujaratiRomanizer.setExternalDictionary(offlineAssets.gujaratiWords)
+            HindiRomanizer.setExternalDictionary(offlineAssets.hindiWords)
+            mainHandler.post {
+                if (::keyboardRoot.isInitialized) {
+                    if (activeMode == ActiveMode.ENGLISH) {
+                        updateEnglishHeaderAndSlots()
+                    } else if (isIndicTypingMode()) {
+                        updatePreviewAndSuggestions()
+                    }
+                }
+            }
+        }
         refreshPreferences()
     }
 
@@ -317,7 +371,7 @@ class GujaratiImeService : InputMethodService() {
         btnMediaBackspace = keyboardRoot.findViewById(R.id.btnMediaBackspace)
 
         setupStaticControls()
-        renderGifFilterChips()
+        renderMediaCategoryChips()
         applyHeightScale()
         renderActiveMode()
 
@@ -326,40 +380,60 @@ class GujaratiImeService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        dismissQuickPopup()
         refreshPreferences()
         wordBuffer.setLength(0)
         englishSymbols = false
-        englishShift = false
+        lastSpaceTapTimeMs = 0L
+        lastCommittedWord = ""
+        cachedClipboardText = null
 
-        val inputClass = (info?.inputType ?: 0) and InputType.TYPE_MASK_CLASS
-        val inputVariation = (info?.inputType ?: 0) and InputType.TYPE_MASK_VARIATION
-        val isPasswordField = inputVariation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
-            inputVariation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
-            inputVariation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD ||
+        val inputType = info?.inputType ?: 0
+        val inputClass = inputType and InputType.TYPE_MASK_CLASS
+        val inputVariation = inputType and InputType.TYPE_MASK_VARIATION
+
+        activeFieldKind = when {
             inputVariation == InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS ||
-            inputVariation == InputType.TYPE_TEXT_VARIATION_URI
-
-        if (isPasswordField && enabledLanguages.contains(LanguagePackManager.LanguageCode.ENGLISH)) {
-            activeMode = ActiveMode.ENGLISH
-            lastTypingMode = ActiveMode.ENGLISH
-            isShiftLayer = false
-        } else if (
+                inputVariation == InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> FieldKind.EMAIL
+            inputVariation == InputType.TYPE_TEXT_VARIATION_URI -> FieldKind.URI
+            inputVariation == InputType.TYPE_TEXT_VARIATION_PASSWORD ||
+                inputVariation == InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD ||
+                inputVariation == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD -> FieldKind.PASSWORD
             inputClass == InputType.TYPE_CLASS_NUMBER ||
-            inputClass == InputType.TYPE_CLASS_PHONE ||
-            inputClass == InputType.TYPE_CLASS_DATETIME
-        ) {
-            activeMode = ActiveMode.GUJARATI
-            lastTypingMode = ActiveMode.GUJARATI
-            isShiftLayer = true
-        } else {
-            if (activeMode == ActiveMode.MEDIA) {
-                activeMode = lastTypingMode
+                inputClass == InputType.TYPE_CLASS_PHONE ||
+                inputClass == InputType.TYPE_CLASS_DATETIME -> FieldKind.NUMERIC
+            else -> FieldKind.NORMAL
+        }
+
+        when (activeFieldKind) {
+            FieldKind.EMAIL, FieldKind.URI, FieldKind.PASSWORD -> {
+                if (enabledLanguages.contains(LanguagePackManager.LanguageCode.ENGLISH)) {
+                    activeMode = ActiveMode.ENGLISH
+                    lastTypingMode = ActiveMode.ENGLISH
+                    englishShift = false
+                }
+                isShiftLayer = false
             }
-            if (!isModeEnabled(activeMode)) {
+            FieldKind.NUMERIC -> {
                 activeMode = ActiveMode.GUJARATI
                 lastTypingMode = ActiveMode.GUJARATI
+                isShiftLayer = true
             }
-            isShiftLayer = false
+            FieldKind.NORMAL -> {
+                if (activeMode == ActiveMode.MEDIA) {
+                    activeMode = lastTypingMode
+                }
+                if (!isModeEnabled(activeMode)) {
+                    activeMode = ActiveMode.GUJARATI
+                    lastTypingMode = ActiveMode.GUJARATI
+                }
+                isShiftLayer = false
+                englishShift = activeMode == ActiveMode.ENGLISH && shouldAutoCapitalize()
+            }
+        }
+
+        if (activeFieldKind != FieldKind.PASSWORD) {
+            cachedClipboardText = readSafeClipboardSnippet()
         }
 
         if (::keyboardRoot.isInitialized) {
@@ -382,6 +456,11 @@ class GujaratiImeService : InputMethodService() {
                 updateLangToggleLabel()
             }
         }
+    }
+
+    override fun onWindowHidden() {
+        dismissQuickPopup()
+        super.onWindowHidden()
     }
 
     override fun onUpdateSelection(
@@ -416,6 +495,7 @@ class GujaratiImeService : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        dismissQuickPopup()
         stopBackspaceRepeat()
         stopVoiceTyping()
         commitBuffer()
@@ -423,8 +503,14 @@ class GujaratiImeService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        dismissQuickPopup()
         stopBackspaceRepeat()
         destroySpeechRecognizer()
+        mediaExecutor.shutdownNow()
+        for (bmp in previewCache.values) {
+            if (!bmp.isRecycled) bmp.recycle()
+        }
+        previewCache.clear()
         super.onDestroy()
     }
 
@@ -433,7 +519,6 @@ class GujaratiImeService : InputMethodService() {
         enabledLanguages = langPackManager.getEnabledLanguages()
         customOverrides = prefs.getCustomDictionary()
 
-        // Priority: User Custom Overrides > Downloaded Pack JSON > Built-in Dictionary
         val guPack = langPackManager.loadPackWords(LanguagePackManager.LanguageCode.GUJARATI)
         gujaratiMergedOverrides = LinkedHashMap<String, String>().apply {
             putAll(guPack)
@@ -524,10 +609,25 @@ class GujaratiImeService : InputMethodService() {
                 val chosen = slotCommitValues[index]
                 if (!chosen.isNullOrEmpty()) {
                     performHaptic(it)
+                    val deleteCount = slotDeleteBeforeChars[index]
+                    val addSpace = slotAppendSpace[index]
                     if (isIndicTypingMode()) {
-                        commitCustomRoman(chosen, addSpace = true)
+                        if (deleteCount > 0) {
+                            currentInputConnection?.setComposingText("", 1)
+                            currentInputConnection?.deleteSurroundingText(deleteCount, 0)
+                        }
+                        commitCustomRoman(chosen, addSpace = addSpace)
                     } else {
-                        currentInputConnection?.commitText("$chosen ", 1)
+                        val ic = currentInputConnection
+                        if (ic != null) {
+                            if (deleteCount > 0) {
+                                ic.deleteSurroundingText(deleteCount, 0)
+                            }
+                            val suffix = if (addSpace) " " else ""
+                            ic.commitText(chosen + suffix, 1)
+                            lastCommittedWord = chosen
+                            updateEnglishHeaderAndSlots()
+                        }
                     }
                 }
             }
@@ -543,10 +643,12 @@ class GujaratiImeService : InputMethodService() {
             performHaptic(it)
             englishSymbols = !englishSymbols
             renderEnglishRows()
+            updateEnglishHeaderAndSlots()
         }
 
         btnEmoji.setOnClickListener {
             performHaptic(it)
+            dismissQuickPopup()
             if (activeMode == ActiveMode.MEDIA) {
                 activeMode = lastTypingMode
             } else {
@@ -559,36 +661,39 @@ class GujaratiImeService : InputMethodService() {
 
         btnLangToggle.setOnClickListener {
             performHaptic(it)
+            dismissQuickPopup()
             commitBuffer()
             val nextMode = languageCodeToMode(nextLanguageCode())
             activeMode = nextMode
             lastTypingMode = nextMode
             isShiftLayer = false
             englishSymbols = false
+            if (nextMode == ActiveMode.ENGLISH) {
+                englishShift = shouldAutoCapitalize()
+            }
             renderActiveMode()
         }
 
         btnGlobe.setOnClickListener {
             performHaptic(it)
+            dismissQuickPopup()
             commitBuffer()
-            val switched = try {
-                switchToNextInputMethod(false)
-            } catch (_: Exception) {
-                false
-            }
-            if (!switched) {
-                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-                imm?.showInputMethodPicker()
-            }
+            openSystemImePicker()
         }
 
         btnSpace.setOnClickListener {
             performHaptic(it)
             if (activeMode == ActiveMode.ENGLISH) {
-                currentInputConnection?.commitText(" ", 1)
+                handleEnglishSpace()
             } else {
                 commitBufferAndAppend(" ")
             }
+        }
+        btnSpace.setOnLongClickListener {
+            performHaptic(it)
+            commitBuffer()
+            openSystemImePicker()
+            true
         }
 
         btnComma.setOnClickListener {
@@ -599,18 +704,38 @@ class GujaratiImeService : InputMethodService() {
                 commitBufferAndAppend(",")
             }
         }
+        // Long-press comma for instant '@' symbol
+        btnComma.setOnLongClickListener {
+            performHaptic(it)
+            if (activeMode == ActiveMode.ENGLISH) {
+                currentInputConnection?.commitText("@", 1)
+            } else {
+                commitBufferAndAppend("@")
+            }
+            true
+        }
 
         btnDot.setOnClickListener {
             performHaptic(it)
             if (activeMode == ActiveMode.ENGLISH) {
                 currentInputConnection?.commitText(".", 1)
+                if (activeFieldKind == FieldKind.NORMAL) {
+                    englishShift = false
+                }
             } else {
                 commitBufferAndAppend(".")
             }
         }
+        // Long-press dot for @ / @gmail.com / .com / .in / ? / ! / ₹ popup
+        btnDot.setOnLongClickListener {
+            performHaptic(it)
+            showQuickSymbolPopup(it)
+            true
+        }
 
         btnEnter.setOnClickListener {
             performHaptic(it)
+            dismissQuickPopup()
             handleEnterAction()
         }
 
@@ -641,13 +766,129 @@ class GujaratiImeService : InputMethodService() {
         attachBackspaceTouchListener(btnMediaBackspace)
     }
 
-    private fun renderGifFilterChips() {
+    private fun openSystemImePicker() {
+        val switched = try {
+            switchToNextInputMethod(false)
+        } catch (_: Exception) {
+            false
+        }
+        if (!switched) {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showInputMethodPicker()
+        }
+    }
+
+    private fun handleEnglishSpace() {
+        val ic = currentInputConnection ?: return
+        val now = System.currentTimeMillis()
+        if (activeFieldKind == FieldKind.NORMAL && (now - lastSpaceTapTimeMs) in 1L..380L) {
+            val before = ic.getTextBeforeCursor(2, 0)?.toString().orEmpty()
+            if (before.length == 2 && before[1] == ' ' && before[0].isLetterOrDigit()) {
+                ic.deleteSurroundingText(1, 0)
+                ic.commitText(". ", 1)
+                englishShift = true
+                renderEnglishRows()
+                lastSpaceTapTimeMs = 0L
+                return
+            }
+        }
+        val prevWord = extractTrailingEnglishWord()
+        if (prevWord.isNotEmpty()) {
+            lastCommittedWord = prevWord
+        }
+        ic.commitText(" ", 1)
+        lastSpaceTapTimeMs = now
+        if (shouldAutoCapitalize() && !englishSymbols && !englishShift) {
+            englishShift = true
+            renderEnglishRows()
+        }
+        updateEnglishHeaderAndSlots()
+    }
+
+    private fun shouldAutoCapitalize(): Boolean {
+        if (activeFieldKind != FieldKind.NORMAL) return false
+        val ic = currentInputConnection ?: return false
+        val before = ic.getTextBeforeCursor(3, 0)?.toString().orEmpty()
+        if (before.isEmpty()) return true
+        val trimmedEnd = before.trimEnd(' ')
+        if (trimmedEnd.isEmpty()) return true
+        val last = trimmedEnd[trimmedEnd.length - 1]
+        return before.endsWith(" ") && (last == '.' || last == '!' || last == '?' || last == '\n')
+    }
+
+    private fun showQuickSymbolPopup(anchor: View) {
+        dismissQuickPopup()
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundResource(R.drawable.bg_chip)
+            setPadding(dpToPx(6f), dpToPx(4f), dpToPx(6f), dpToPx(4f))
+        }
+        for (symbol in quickDotPopupItems) {
+            val chip = TextView(this).apply {
+                text = symbol
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
+                setTextColor(ContextCompat.getColor(this@GujaratiImeService, R.color.accent))
+                setBackgroundResource(R.drawable.bg_suggestion_primary)
+                setPadding(dpToPx(8f), dpToPx(6f), dpToPx(8f), dpToPx(6f))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    performHaptic(it)
+                    if (isIndicTypingMode()) {
+                        commitBufferAndAppend(symbol)
+                    } else {
+                        currentInputConnection?.commitText(symbol, 1)
+                    }
+                    dismissQuickPopup()
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(dpToPx(2f), 0, dpToPx(2f), 0) }
+            row.addView(chip, lp)
+        }
+        row.measure(
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val popup = PopupWindow(
+            row,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            false
+        ).apply {
+            isOutsideTouchable = true
+            elevation = dpToPx(6f).toFloat()
+        }
+        val xOffset = -(row.measuredWidth - anchor.width)
+        val yOffset = -(anchor.height + row.measuredHeight + dpToPx(8f))
+        try {
+            popup.showAsDropDown(anchor, xOffset, yOffset)
+            activePopup = popup
+        } catch (_: Exception) {
+            // Safe fallback: commit '@' if popup cannot anchor
+            currentInputConnection?.commitText("@", 1)
+        }
+    }
+
+    private fun dismissQuickPopup() {
+        try {
+            activePopup?.dismiss()
+        } catch (_: Exception) {
+            // ignore dismiss errors
+        }
+        activePopup = null
+    }
+
+    private fun renderMediaCategoryChips() {
         gifFilterRow.removeAllViews()
         val gap = dpToPx(3f)
-        for (q in gifQueries) {
-            val active = q.equals(activeGifQuery, ignoreCase = true)
+        for (cat in stickerGifGenerator.categories) {
+            val active = cat.equals(activeMediaCategory, ignoreCase = true)
             val chip = TextView(this).apply {
-                text = q
+                text = cat
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 setTextColor(
                     ContextCompat.getColor(
@@ -657,14 +898,14 @@ class GujaratiImeService : InputMethodService() {
                 )
                 setBackgroundResource(if (active) R.drawable.bg_mode_toggle else R.drawable.bg_chip)
                 gravity = Gravity.CENTER
-                setPadding(dpToPx(9f), 0, dpToPx(9f), 0)
+                setPadding(dpToPx(10f), 0, dpToPx(10f), 0)
                 isClickable = true
                 isFocusable = true
                 setOnClickListener {
                     performHaptic(it)
-                    activeGifQuery = q
-                    renderGifFilterChips()
-                    loadOnlineGifs()
+                    activeMediaCategory = cat
+                    renderMediaCategoryChips()
+                    renderMediaPanel()
                 }
             }
             val lp = LinearLayout.LayoutParams(
@@ -768,21 +1009,33 @@ class GujaratiImeService : InputMethodService() {
         val marginH = dpToPx(2f)
 
         for (item in keys) {
+            val ch = item.label[0]
             val isCombining = item.label.length == 1 && (
-                (!isHindi && GujaratiRomanizer.isGujaratiChar(item.label[0]) && !GujaratiRomanizer.isBaseConsonant(item.label[0]) && item.label != "ઋ") ||
-                    (isHindi && HindiRomanizer.isHindiChar(item.label[0]) && !HindiRomanizer.isBaseConsonant(item.label[0]) && item.label != "ऋ")
+                (!isHindi && GujaratiRomanizer.isGujaratiChar(ch) && !GujaratiRomanizer.isBaseConsonant(ch) &&
+                    ch != 'ઋ' && ch != 'ઓ' && ch != 'ઑ' && ch != 'ઍ' && ch != 'અ') ||
+                    (isHindi && HindiRomanizer.isHindiChar(ch) && !HindiRomanizer.isBaseConsonant(ch) && ch != 'ऋ')
                 )
             val labelText = when {
                 !isCombining -> item.label
                 previewBase != null -> "$previewBase${item.label}"
                 else -> "◌${item.label}"
             }
+            val isHalant = item.value == "્" || item.value == "्"
+            val highlightMatra = previewBase != null && isCombining
             val btn = createKeyButton(
                 primaryText = labelText,
                 hintText = item.hint,
-                highlightPrimary = previewBase != null && isCombining
+                highlightPrimary = highlightMatra,
+                backgroundRes = if (highlightMatra && isHalant) R.drawable.bg_suggestion_primary else R.drawable.bg_key
             ) {
-                onIndicKeyPressed(item.value)
+                val isScript = item.value.all { c ->
+                    if (isHindi) HindiRomanizer.isHindiChar(c) else GujaratiRomanizer.isGujaratiChar(c)
+                }
+                if (isScript) {
+                    onIndicKeyPressed(item.value)
+                } else {
+                    commitBufferAndAppend(item.value)
+                }
             }
             val lp = LinearLayout.LayoutParams(itemWidth, LinearLayout.LayoutParams.MATCH_PARENT)
             lp.setMargins(marginH, 0, marginH, 0)
@@ -815,11 +1068,24 @@ class GujaratiImeService : InputMethodService() {
         val marginH = dpToPx(2f)
         val isHindi = activeMode == ActiveMode.HINDI
 
+        val virama = if (isHindi) "्" else "્"
+
         for (item in items) {
+            val isSingleConsonant = item.value.length == 1 && if (isHindi) {
+                HindiRomanizer.isBaseConsonant(item.value[0])
+            } else {
+                GujaratiRomanizer.isBaseConsonant(item.value[0])
+            }
+            val halfLetterAction: (() -> Unit)? = if (isSingleConsonant) {
+                { onIndicKeyPressed("${item.value}$virama") }
+            } else {
+                null
+            }
             val btn = createKeyButton(
                 primaryText = item.label,
                 hintText = item.hint,
-                highlightPrimary = false
+                highlightPrimary = false,
+                onLongClick = halfLetterAction
             ) {
                 val isScriptChar = item.value.all { ch ->
                     if (isHindi) HindiRomanizer.isHindiChar(ch) else GujaratiRomanizer.isGujaratiChar(ch)
@@ -915,6 +1181,7 @@ class GujaratiImeService : InputMethodService() {
                     englishShift = false
                     renderEnglishRows()
                 }
+                updateEnglishHeaderAndSlots()
             }
             val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
             lp.setMargins(marginH, 0, marginH, 0)
@@ -931,14 +1198,15 @@ class GujaratiImeService : InputMethodService() {
         styleMediaTab(tabStickers, activeMediaTab == MediaTab.STICKERS)
         styleMediaTab(tabGifs, activeMediaTab == MediaTab.GIFS)
 
-        gifFilterScroll.visibility = if (activeMediaTab == MediaTab.GIFS) View.VISIBLE else View.GONE
+        val showCategories = activeMediaTab == MediaTab.STICKERS || activeMediaTab == MediaTab.GIFS
+        gifFilterScroll.visibility = if (showCategories) View.VISIBLE else View.GONE
         mediaGridContainer.removeAllViews()
         mediaScroll.scrollTo(0, 0)
 
         when (activeMediaTab) {
             MediaTab.EMOJI -> renderEmojiGrid()
-            MediaTab.STICKERS -> renderStickerGrid()
-            MediaTab.GIFS -> loadOnlineGifs()
+            MediaTab.STICKERS -> renderGraphicalMediaGrid(stickerGifGenerator.stickers, gifsOnly = false)
+            MediaTab.GIFS -> renderGraphicalMediaGrid(stickerGifGenerator.gifs, gifsOnly = true)
         }
     }
 
@@ -994,40 +1262,47 @@ class GujaratiImeService : InputMethodService() {
         }
     }
 
-    private fun renderStickerGrid() {
+    private fun renderGraphicalMediaGrid(
+        sourceItems: List<StickerGifGenerator.BuiltInSticker>,
+        gifsOnly: Boolean
+    ) {
+        val filtered = if (activeMediaCategory == "All") {
+            sourceItems
+        } else {
+            sourceItems.filter { it.category.equals(activeMediaCategory, ignoreCase = true) }
+        }
+        val items = if (filtered.isEmpty()) sourceItems else filtered
+
         val columns = 2
-        val cardHeight = dpToPx(42f)
+        val cardHeight = dpToPx(64f)
         val gap = dpToPx(3f)
-        val stickers = KeyboardMediaCatalog.stickers
         var idx = 0
-        while (idx < stickers.size) {
+        while (idx < items.size) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
             for (c in 0 until columns) {
                 val itemIdx = idx + c
-                if (itemIdx < stickers.size) {
-                    val sticker = stickers[itemIdx]
-                    val tv = TextView(this).apply {
-                        text = sticker.label
-                        gravity = Gravity.CENTER
-                        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-                        setTextColor(ContextCompat.getColor(this@GujaratiImeService, R.color.key_text))
-                        setBackgroundResource(R.drawable.bg_chip)
-                        maxLines = 1
-                        ellipsize = TextUtils.TruncateAt.END
-                        setPadding(dpToPx(8f), 0, dpToPx(8f), 0)
+                if (itemIdx < items.size) {
+                    val item = items[itemIdx]
+                    val previewBmp = previewCache.getOrPut(item.id) {
+                        stickerGifGenerator.renderPreviewBitmap(item, width = 260, height = 130)
+                    }
+                    val iv = ImageView(this).apply {
+                        setImageBitmap(previewBmp)
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        contentDescription = "${item.title} ${item.subtitle}"
                         isClickable = true
                         isFocusable = true
                         setOnClickListener {
                             performHaptic(it)
-                            currentInputConnection?.commitText(sticker.commitText, 1)
+                            sendBuiltInMedia(item)
                         }
                     }
                     val lp = LinearLayout.LayoutParams(0, cardHeight, 1f)
                     lp.setMargins(gap, gap, gap, gap)
-                    row.addView(tv, lp)
+                    row.addView(iv, lp)
                 } else {
                     row.addView(View(this), LinearLayout.LayoutParams(0, cardHeight, 1f))
                 }
@@ -1042,12 +1317,17 @@ class GujaratiImeService : InputMethodService() {
             idx += columns
         }
 
+        // If user optionally configured an external public HTTPS feed, append those too
         val feedUrl = prefs.onlineMediaFeedUrl
         if (OnlineMediaRepository.isValidHttpsUrl(feedUrl)) {
-            onlineMediaRepo.fetchMedia(feedUrl, "", gifsOnly = false) { result ->
-                if (!::keyboardRoot.isInitialized || activeMode != ActiveMode.MEDIA || activeMediaTab != MediaTab.STICKERS) {
-                    return@fetchMedia
-                }
+            onlineMediaRepo.fetchMedia(
+                feedUrl,
+                if (activeMediaCategory == "All") "Trending" else activeMediaCategory,
+                gifsOnly = gifsOnly
+            ) { result ->
+                if (!::keyboardRoot.isInitialized || activeMode != ActiveMode.MEDIA) return@fetchMedia
+                if (gifsOnly && activeMediaTab != MediaTab.GIFS) return@fetchMedia
+                if (!gifsOnly && activeMediaTab != MediaTab.STICKERS) return@fetchMedia
                 if (result is OnlineMediaRepository.FetchResult.Success && result.items.isNotEmpty()) {
                     appendOnlineMediaSection(result.items)
                 }
@@ -1055,38 +1335,65 @@ class GujaratiImeService : InputMethodService() {
         }
     }
 
-    private fun loadOnlineGifs() {
-        mediaGridContainer.removeAllViews()
-        val feedUrl = prefs.onlineMediaFeedUrl
-        if (feedUrl.isEmpty()) {
-            renderMediaStateMessage(getString(R.string.gifs_no_feed), showStickerButton = true)
+    private fun sendBuiltInMedia(item: StickerGifGenerator.BuiltInSticker) {
+        val ic = currentInputConnection ?: return
+        val info = currentInputEditorInfo
+        val targetMime = if (item.isGif) "image/gif" else "image/png"
+        val supportedMimes = if (info != null) EditorInfoCompat.getContentMimeTypes(info) else emptyArray()
+        val supportsRichMedia = supportedMimes.any { mime ->
+            ClipDescription.compareMimeTypes(targetMime, mime)
+        }
+
+        if (!supportsRichMedia || info == null) {
+            ic.commitText("${item.title} ${item.emoji}", 1)
+            Toast.makeText(this, R.string.gifs_sent_fallback, Toast.LENGTH_SHORT).show()
             return
         }
 
-        renderMediaStateMessage(getString(R.string.gifs_loading), showStickerButton = false)
-        onlineMediaRepo.fetchMedia(feedUrl, activeGifQuery, gifsOnly = true) { result ->
-            if (!::keyboardRoot.isInitialized || activeMode != ActiveMode.MEDIA || activeMediaTab != MediaTab.GIFS) {
-                return@fetchMedia
+        Toast.makeText(this, R.string.gifs_sending, Toast.LENGTH_SHORT).show()
+        mediaExecutor.execute {
+            val file: File? = try {
+                if (item.isGif) {
+                    stickerGifGenerator.getOrCreateAnimatedGif(item)
+                } else {
+                    stickerGifGenerator.getOrCreateStickerPng(item)
+                }
+            } catch (_: Exception) {
+                null
             }
-            mediaGridContainer.removeAllViews()
-            when (result) {
-                is OnlineMediaRepository.FetchResult.Success -> {
-                    if (result.items.isEmpty()) {
-                        renderMediaStateMessage(getString(R.string.gifs_empty), showStickerButton = true)
-                    } else {
-                        appendOnlineMediaSection(result.items)
-                    }
+            mainHandler.post {
+                if (file == null || !file.exists()) {
+                    ic.commitText("${item.title} ${item.emoji}", 1)
+                    return@post
                 }
-                OnlineMediaRepository.FetchResult.NoFeedConfigured -> {
-                    renderMediaStateMessage(getString(R.string.gifs_no_feed), showStickerButton = true)
-                }
-                OnlineMediaRepository.FetchResult.Offline -> {
-                    renderMediaStateMessage(getString(R.string.gifs_offline), showStickerButton = true)
-                }
-                is OnlineMediaRepository.FetchResult.Error -> {
-                    renderMediaStateMessage(result.message, showStickerButton = true)
-                }
+                commitFileContent(ic, info, file, targetMime, "${item.title} ${item.emoji}")
             }
+        }
+    }
+
+    private fun commitFileContent(
+        ic: android.view.inputmethod.InputConnection,
+        info: EditorInfo,
+        file: File,
+        mimeType: String,
+        fallbackText: String
+    ) {
+        try {
+            val contentUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            val desc = ClipDescription(fallbackText, arrayOf(mimeType))
+            val contentInfo = InputContentInfoCompat(contentUri, desc, null)
+            val committed = InputConnectionCompat.commitContent(
+                ic,
+                info,
+                contentInfo,
+                InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+                null
+            )
+            if (!committed) {
+                ic.commitText(fallbackText, 1)
+            }
+        } catch (_: Exception) {
+            ic.commitText(fallbackText, 1)
         }
     }
 
@@ -1145,89 +1452,21 @@ class GujaratiImeService : InputMethodService() {
         val supportsRichMedia = supportedMimes.any { mime ->
             ClipDescription.compareMimeTypes(item.mimeType, mime)
         }
-
-        if (!supportsRichMedia) {
+        if (!supportsRichMedia || info == null) {
             ic.commitText(item.title, 1)
             return
         }
-
         Toast.makeText(this, R.string.gifs_sending, Toast.LENGTH_SHORT).show()
         onlineMediaRepo.downloadToCache(item) { result ->
             when (result) {
                 is OnlineMediaRepository.DownloadMediaResult.Success -> {
-                    try {
-                        val contentUri = FileProvider.getUriForFile(
-                            this,
-                            "$packageName.fileprovider",
-                            result.file
-                        )
-                        val desc = ClipDescription(item.title, arrayOf(result.mimeType))
-                        val contentInfo = InputContentInfoCompat(contentUri, desc, null)
-                        val committed = InputConnectionCompat.commitContent(
-                            ic,
-                            info ?: return@downloadToCache,
-                            contentInfo,
-                            InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
-                            null
-                        )
-                        if (!committed) {
-                            ic.commitText(item.title, 1)
-                        }
-                    } catch (_: Exception) {
-                        ic.commitText(item.title, 1)
-                    }
+                    commitFileContent(ic, info, result.file, result.mimeType, item.title)
                 }
                 is OnlineMediaRepository.DownloadMediaResult.Error -> {
                     ic.commitText(item.title, 1)
                 }
             }
         }
-    }
-
-    private fun renderMediaStateMessage(message: String, showStickerButton: Boolean) {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dpToPx(16f), dpToPx(20f), dpToPx(16f), dpToPx(16f))
-        }
-        val tv = TextView(this).apply {
-            text = message
-            gravity = Gravity.CENTER
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
-            setTextColor(ContextCompat.getColor(this@GujaratiImeService, R.color.text_secondary))
-        }
-        box.addView(tv)
-
-        if (showStickerButton) {
-            val btn = TextView(this).apply {
-                text = getString(R.string.gifs_open_stickers)
-                gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                setTextColor(ContextCompat.getColor(this@GujaratiImeService, R.color.accent))
-                setBackgroundResource(R.drawable.bg_mode_toggle)
-                setPadding(dpToPx(14f), dpToPx(6f), dpToPx(14f), dpToPx(6f))
-                isClickable = true
-                isFocusable = true
-                setOnClickListener {
-                    performHaptic(it)
-                    activeMediaTab = MediaTab.STICKERS
-                    renderMediaPanel()
-                }
-            }
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dpToPx(10f) }
-            box.addView(btn, lp)
-        }
-
-        mediaGridContainer.addView(
-            box,
-            LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        )
     }
 
     private fun createBackspaceButton(): ImageButton {
@@ -1272,21 +1511,30 @@ class GujaratiImeService : InputMethodService() {
         hintText: String?,
         highlightPrimary: Boolean,
         textSizeSp: Float? = null,
+        backgroundRes: Int = R.drawable.bg_key,
+        onLongClick: (() -> Unit)? = null,
         onClick: () -> Unit
     ): View {
         val wrapper = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundResource(R.drawable.bg_key)
+            setBackgroundResource(backgroundRes)
             isClickable = true
             isFocusable = true
             setOnClickListener {
                 performHaptic(it)
                 onClick()
             }
+            if (onLongClick != null) {
+                setOnLongClickListener {
+                    performHaptic(it)
+                    onLongClick()
+                    true
+                }
+            }
         }
 
-        val resolvedSize = textSizeSp ?: if (primaryText.length > 2) 14.5f else 19f
+        val resolvedSize = textSizeSp ?: if (primaryText.length > 2) 14f else 19f
         val primaryTv = TextView(this).apply {
             text = primaryText
             setTextSize(TypedValue.COMPLEX_UNIT_SP, resolvedSize)
@@ -1329,27 +1577,119 @@ class GujaratiImeService : InputMethodService() {
         }
     }
 
+    private fun readSafeClipboardSnippet(): String? {
+        return try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
+            val clip = cm.primaryClip ?: return null
+            if (clip.itemCount <= 0) return null
+            val text = clip.getItemAt(0)?.coerceToText(this)?.toString()?.trim().orEmpty()
+            if (text.isEmpty() || text.length > 80 || text.contains('\n')) null else text
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun extractTrailingEnglishWord(): String {
+        val before = currentInputConnection?.getTextBeforeCursor(24, 0)?.toString().orEmpty()
+        if (before.isEmpty()) return ""
+        var i = before.length - 1
+        while (i >= 0 && (before[i].isLetterOrDigit() || before[i] == '\'' || before[i] == '.')) {
+            i--
+        }
+        return before.substring(i + 1)
+    }
+
     private fun updateEnglishHeaderAndSlots() {
         tvPreviewGujarati.text = ""
         tvSpellBadge.visibility = View.GONE
-        tvPreviewRoman.text = getString(R.string.english_mode_label)
-        tvPreviewRoman.setTextColor(ContextCompat.getColor(this, R.color.text_muted))
+        val currentEnWord = if (activeFieldKind == FieldKind.NORMAL && !englishSymbols) {
+            extractTrailingEnglishWord()
+        } else {
+            ""
+        }
+        tvPreviewRoman.text = when {
+            activeFieldKind == FieldKind.EMAIL -> "@  Email Mode"
+            activeFieldKind == FieldKind.URI -> "URL Mode"
+            currentEnWord.isNotEmpty() -> currentEnWord
+            else -> getString(R.string.english_mode_label)
+        }
+        tvPreviewRoman.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (currentEnWord.isNotEmpty()) R.color.accent else R.color.text_muted
+            )
+        )
         tvPreviewRoman.paintFlags = tvPreviewRoman.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
 
+        val triples: List<Triple<String, String?, Int>> = when {
+            activeFieldKind == FieldKind.EMAIL || englishSymbols -> listOf(
+                Triple("@gmail.com", null, 0),
+                Triple("@", null, 0),
+                Triple(".com", null, 0)
+            )
+            activeFieldKind == FieldKind.URI -> listOf(
+                Triple("https://", null, 0),
+                Triple(".com", null, 0),
+                Triple(".in", null, 0)
+            )
+            currentEnWord.isNotEmpty() && offlineAssets.isLoaded -> {
+                val preds = offlineAssets.getEnglishSuggestions(currentEnWord, limit = 3)
+                if (preds.isNotEmpty()) {
+                    preds.map { Triple(it, null, currentEnWord.length) }
+                } else {
+                    listOf(Triple(currentEnWord, null, currentEnWord.length))
+                }
+            }
+            else -> {
+                val nextPreds = if (lastCommittedWord.isNotEmpty() && offlineAssets.isLoaded) {
+                    offlineAssets.getNextWordPredictions("en", lastCommittedWord)
+                } else {
+                    emptyList()
+                }
+                val base = ArrayList<Triple<String, String?, Int>>()
+                for (p in nextPreds) {
+                    if (base.size < 2) base.add(Triple(p, null, 0))
+                }
+                val defaults = listOf("ok", "VC", "@gmail.com")
+                for (d in defaults) {
+                    if (base.size >= 3) break
+                    if (base.none { it.first.equals(d, ignoreCase = true) }) {
+                        base.add(Triple(d, null, 0))
+                    }
+                }
+                val clip = cachedClipboardText
+                if (clip != null && base.size >= 3) {
+                    base[2] = Triple(clip, "Paste", 0)
+                }
+                base
+            }
+        }
+
         for (i in 0 until 3) {
-            val word = englishQuickSlots.getOrNull(i)
-            slotCommitValues[i] = word
-            if (word != null) {
+            val entry = triples.getOrNull(i)
+            slotCommitValues[i] = entry?.first
+            slotDeleteBeforeChars[i] = entry?.third ?: 0
+            slotAppendSpace[i] = entry != null &&
+                !entry.first.startsWith("@") &&
+                !entry.first.startsWith(".") &&
+                !entry.first.startsWith("https://") &&
+                entry.second != "Paste"
+            if (entry != null) {
                 slotContainers[i].isEnabled = true
                 slotContainers[i].alpha = 1f
                 slotContainers[i].setBackgroundResource(
                     if (i == 0) R.drawable.bg_suggestion_primary else R.drawable.bg_suggestion_slot
                 )
-                slotTitles[i].text = word
+                slotTitles[i].text = entry.first
                 slotTitles[i].setTextColor(
                     ContextCompat.getColor(this, if (i == 0) R.color.accent else R.color.key_text)
                 )
-                slotHints[i].visibility = View.GONE
+                if (!entry.second.isNullOrEmpty()) {
+                    slotHints[i].text = entry.second
+                    slotHints[i].visibility = View.VISIBLE
+                } else {
+                    slotHints[i].visibility = View.GONE
+                }
             } else {
                 slotContainers[i].isEnabled = false
                 slotContainers[i].alpha = 0.4f
@@ -1362,25 +1702,87 @@ class GujaratiImeService : InputMethodService() {
     private fun updatePreviewAndSuggestions() {
         val ic = currentInputConnection
         val sourceWord = wordBuffer.toString()
-        val analysis = if (activeMode == ActiveMode.HINDI) {
+        val isHindi = activeMode == ActiveMode.HINDI
+        val analysis = if (isHindi) {
             HindiRomanizer.analyzeBuffer(sourceWord, currentMode, hindiMergedOverrides)
         } else {
             GujaratiRomanizer.analyzeBuffer(sourceWord, currentMode, gujaratiMergedOverrides)
         }
 
+        val displaySuggestions = ArrayList<GujaratiRomanizer.SuggestionSlot>(3)
+        val slotDelCounts = intArrayOf(0, 0, 0)
+        val slotSpaceFlags = booleanArrayOf(true, true, true)
+
         if (sourceWord.isEmpty()) {
             tvPreviewGujarati.text = ""
             tvSpellBadge.visibility = View.GONE
             tvPreviewRoman.text = getString(
-                if (activeMode == ActiveMode.HINDI) R.string.preview_placeholder_hi else R.string.preview_placeholder
+                if (isHindi) R.string.preview_placeholder_hi else R.string.preview_placeholder
             )
             tvPreviewRoman.setTextColor(ContextCompat.getColor(this, R.color.text_muted))
             tvPreviewRoman.paintFlags = tvPreviewRoman.paintFlags and Paint.UNDERLINE_TEXT_FLAG.inv()
             ic?.setComposingText("", 1)
+
+            val langCode = if (isHindi) "hi" else "gu"
+            val nextPreds = if (lastCommittedWord.isNotEmpty() && offlineAssets.isLoaded) {
+                offlineAssets.getNextWordPredictions(langCode, lastCommittedWord)
+            } else {
+                emptyList()
+            }
+            if (nextPreds.isNotEmpty()) {
+                for (p in nextPreds) {
+                    if (displaySuggestions.size < 3) {
+                        displaySuggestions.add(GujaratiRomanizer.SuggestionSlot(p, "Next", p, false))
+                    }
+                }
+            } else {
+                displaySuggestions.addAll(analysis.suggestions)
+            }
+            // Offer clipboard paste chip in Slot 3 when idle on non-password fields
+            val clip = cachedClipboardText
+            if (clip != null && activeFieldKind != FieldKind.PASSWORD) {
+                val clipSlot = GujaratiRomanizer.SuggestionSlot(clip, "Paste", clip, false)
+                if (displaySuggestions.size < 3) {
+                    slotSpaceFlags[displaySuggestions.size] = false
+                    displaySuggestions.add(clipSlot)
+                } else {
+                    slotSpaceFlags[2] = false
+                    displaySuggestions[2] = clipSlot
+                }
+            }
         } else {
             tvPreviewGujarati.text = sourceWord
             tvPreviewRoman.text = analysis.roman
             ic?.setComposingText(analysis.roman, 1)
+
+            // Detect space-separated English acronym pair (e.g. "V " + "સી" or "vi " + "સી" -> "VC")
+            val combinedAcronym = SmartAcronymEngine.combineWithPreviousLetter(
+                lastCommittedWord,
+                sourceWord,
+                isHindi
+            )
+            if (combinedAcronym != null) {
+                val before = ic?.getTextBeforeCursor(lastCommittedWord.length + 2, 0)?.toString().orEmpty()
+                val trailingMatchesPrev = before.endsWith("$lastCommittedWord ")
+                if (trailingMatchesPrev) {
+                    displaySuggestions.add(
+                        GujaratiRomanizer.SuggestionSlot(
+                            display = combinedAcronym,
+                            hint = "Acronym",
+                            commitText = combinedAcronym,
+                            isCorrection = true
+                        )
+                    )
+                    slotDelCounts[0] = lastCommittedWord.length + 1
+                }
+            }
+
+            for (s in analysis.suggestions) {
+                if (displaySuggestions.size >= 3) break
+                if (displaySuggestions.none { it.commitText.equals(s.commitText, ignoreCase = true) }) {
+                    displaySuggestions.add(s)
+                }
+            }
 
             when (analysis.status) {
                 GujaratiRomanizer.SpellStatus.CORRECTION_AVAILABLE -> {
@@ -1416,8 +1818,10 @@ class GujaratiImeService : InputMethodService() {
         }
 
         for (i in 0 until 3) {
-            val slot = analysis.suggestions.getOrNull(i)
+            val slot = displaySuggestions.getOrNull(i)
             slotCommitValues[i] = slot?.commitText
+            slotDeleteBeforeChars[i] = slotDelCounts[i]
+            slotAppendSpace[i] = slotSpaceFlags[i]
             if (slot != null) {
                 slotContainers[i].isEnabled = true
                 slotContainers[i].alpha = 1f
@@ -1454,6 +1858,7 @@ class GujaratiImeService : InputMethodService() {
         if (wordBuffer.isEmpty()) return
         val romanized = romanizeActiveBuffer(wordBuffer.toString())
         currentInputConnection?.commitText(romanized, 1)
+        lastCommittedWord = romanized
         wordBuffer.setLength(0)
         if (isIndicTypingMode()) {
             updatePreviewAndSuggestions()
@@ -1466,11 +1871,13 @@ class GujaratiImeService : InputMethodService() {
         if (wordBuffer.isNotEmpty()) {
             val romanized = romanizeActiveBuffer(wordBuffer.toString())
             ic.commitText(romanized + suffix, 1)
+            lastCommittedWord = if (suffix == " ") romanized else ""
             wordBuffer.setLength(0)
             updatePreviewAndSuggestions()
             renderMatraBar()
         } else {
             ic.commitText(suffix, 1)
+            if (suffix != " ") lastCommittedWord = ""
         }
     }
 
@@ -1478,6 +1885,7 @@ class GujaratiImeService : InputMethodService() {
         val ic = currentInputConnection ?: return
         val text = if (addSpace) "$chosen " else chosen
         ic.commitText(text, 1)
+        lastCommittedWord = chosen
         wordBuffer.setLength(0)
         updatePreviewAndSuggestions()
         renderMatraBar()
@@ -1495,6 +1903,9 @@ class GujaratiImeService : InputMethodService() {
                 ic.commitText("", 1)
             } else {
                 ic.deleteSurroundingText(1, 0)
+            }
+            if (activeMode == ActiveMode.ENGLISH) {
+                updateEnglishHeaderAndSlots()
             }
         }
     }

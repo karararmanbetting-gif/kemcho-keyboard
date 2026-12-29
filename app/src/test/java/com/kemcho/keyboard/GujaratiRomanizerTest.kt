@@ -208,4 +208,92 @@ class GujaratiRomanizerTest {
         assertEquals(GujaratiRomanizer.SpellStatus.CUSTOM, hiCustom.status)
         assertEquals("namastey", hiCustom.roman)
     }
+
+    @Test
+    fun allAndCandraVowelWordsAndGmailLoanwords() {
+        assertEquals("all", GujaratiRomanizer.romanizeWord("ઓલ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("all", GujaratiRomanizer.romanizeWord("ઑલ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("office", GujaratiRomanizer.romanizeWord("ઑફિસ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("online", GujaratiRomanizer.romanizeWord("ઑનલાઇન", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("app", GujaratiRomanizer.romanizeWord("ઍપ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("gmail", GujaratiRomanizer.romanizeWord("જીમેલ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("email", GujaratiRomanizer.romanizeWord("ઈમેલ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("sticker", GujaratiRomanizer.romanizeWord("સ્ટીકર", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("mistake", GujaratiRomanizer.romanizeWord("મિસ્ટેક", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("on", GujaratiRomanizer.romanizeWord("ઓન", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("off", GujaratiRomanizer.romanizeWord("ઓફ", GujaratiRomanizer.Mode.CASUAL))
+
+        val oSuggestions = GujaratiRomanizer.analyzeBuffer("ઓ", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(oSuggestions.suggestions.any { it.commitText == "all" })
+
+        val candraOSuggestions = GujaratiRomanizer.analyzeBuffer("ઑ", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(candraOSuggestions.suggestions.any { it.commitText == "all" })
+
+        val gmailAlts = GujaratiRomanizer.getAlternates("જીમેલ", "gmail", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(gmailAlts.contains("@gmail.com") || gmailAlts.contains("gmail.com"))
+    }
+
+    @Test
+    fun halfLetterConjunctWordsAndSuggestions() {
+        assertEquals("samasya", GujaratiRomanizer.romanizeWord("સમસ્યા", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("vyakti", GujaratiRomanizer.romanizeWord("વ્યક્તિ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("pustak", GujaratiRomanizer.romanizeWord("પુસ્તક", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("prashna", GujaratiRomanizer.romanizeWord("પ્રશ્ન", GujaratiRomanizer.Mode.CASUAL))
+
+        val samasSuggestions = GujaratiRomanizer.analyzeBuffer("સમસ", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(samasSuggestions.suggestions.any { it.commitText == "samasya" })
+    }
+
+    @Test
+    fun smartAcronymEngine_fixesVCAndOtherEnglishAcronymsWithoutBreakingRealWords() {
+        // Direct VC cases in both Gujarati and Hindi
+        assertEquals("VC", GujaratiRomanizer.romanizeWord("વીસી", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("VC", GujaratiRomanizer.romanizeWord("વિસી", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("VC", HindiRomanizer.romanizeWord("वीसी", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("VC", HindiRomanizer.romanizeWord("विसी", GujaratiRomanizer.Mode.CASUAL))
+
+        // Analyze buffer marks VC as VALID and includes VC in Slot 1
+        val guVc = GujaratiRomanizer.analyzeBuffer("વીસી", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.VALID, guVc.status)
+        assertEquals("VC", guVc.suggestions[0].commitText)
+
+        val hiVc = HindiRomanizer.analyzeBuffer("वीसी", GujaratiRomanizer.Mode.CASUAL)
+        assertEquals(GujaratiRomanizer.SpellStatus.VALID, hiVc.status)
+        assertEquals("VC", hiVc.suggestions[0].commitText)
+
+        // Common acronyms
+        assertEquals("PDF", GujaratiRomanizer.romanizeWord("પીડીએફ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("OTP", GujaratiRomanizer.romanizeWord("ઓટીપી", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("ATM", GujaratiRomanizer.romanizeWord("એટીએમ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("PDF", HindiRomanizer.romanizeWord("पीडीएफ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("OTP", HindiRomanizer.romanizeWord("ओटीपी", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("ATM", HindiRomanizer.romanizeWord("एटीएम", GujaratiRomanizer.Mode.CASUAL))
+
+        // Dynamic greedy decoder for unhardcoded letter sequences
+        assertEquals("PPT", SmartAcronymEngine.decodeAcronym("પીપીટી", isHindi = false))
+        assertEquals("BBA", SmartAcronymEngine.decodeAcronym("बीबीए", isHindi = true))
+
+        // Space-separated joining: V + સી -> VC, vi + સી -> VC, वी -> V + सी -> VC
+        assertEquals("VC", SmartAcronymEngine.combineWithPreviousLetter("V", "સી", isHindi = false))
+        assertEquals("VC", SmartAcronymEngine.combineWithPreviousLetter("vi", "સી", isHindi = false))
+        assertEquals("VC", SmartAcronymEngine.combineWithPreviousLetter("v", "सी", isHindi = true))
+        assertEquals("PC", SmartAcronymEngine.combineWithPreviousLetter("P", "સી", isHindi = false))
+
+        // Single letter offers uppercase letter suggestion
+        val siAnalysis = GujaratiRomanizer.analyzeBuffer("સી", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(siAnalysis.suggestions.any { it.commitText == "C" })
+        val viAnalysis = HindiRomanizer.analyzeBuffer("वी", GujaratiRomanizer.Mode.CASUAL)
+        assertTrue(viAnalysis.suggestions.any { it.commitText == "V" })
+
+        // Real word safety: વીસ (20) must NOT become an acronym
+        assertEquals(null, SmartAcronymEngine.decodeAcronym("વીસ", isHindi = false))
+        assertEquals(null, SmartAcronymEngine.getExactAcronym("વીસ", isHindi = false))
+        assertEquals(null, SmartAcronymEngine.decodeAcronym("बस", isHindi = true))
+
+        // External dictionary hook works & stays below custom overrides
+        GujaratiRomanizer.setExternalDictionary(mapOf("વ્હોટ્સએપ" to "WhatsApp"))
+        assertEquals("WhatsApp", GujaratiRomanizer.romanizeWord("વ્હોટ્સએપ", GujaratiRomanizer.Mode.CASUAL))
+        assertEquals("WA", GujaratiRomanizer.romanizeWord("વ્હોટ્સએપ", GujaratiRomanizer.Mode.CASUAL, mapOf("વ્હોટ્સએપ" to "WA")))
+        GujaratiRomanizer.setExternalDictionary(emptyMap())
+    }
 }
