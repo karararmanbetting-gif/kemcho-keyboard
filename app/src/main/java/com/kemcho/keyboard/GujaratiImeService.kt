@@ -16,6 +16,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.text.InputType
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageButton
@@ -43,6 +44,8 @@ class GujaratiImeService : InputMethodService() {
     private lateinit var tvPreviewRoman: TextView
     private lateinit var chipAlt1: TextView
     private lateinit var chipAlt2: TextView
+    private var chip1CommitValue: String? = null
+    private var chip2CommitValue: String? = null
     private lateinit var btnModeToggle: TextView
     private lateinit var matraRow: LinearLayout
     private lateinit var row1: LinearLayout
@@ -82,7 +85,11 @@ class GujaratiImeService : InputMethodService() {
         KeyItem("ૌ", "ૌ", "au"),
         KeyItem("ં", "ં", "n/m"),
         KeyItem("્", "્", "half"),
-        KeyItem("ૃ", "ૃ", "ru")
+        KeyItem("ૃ", "ૃ", "ru"),
+        KeyItem("ઋ", "ઋ", "ru"),
+        KeyItem("દ્રા", "દ્રા", "dra"),
+        KeyItem("દ્વા", "દ્વા", "dwa"),
+        KeyItem("શૃ", "શૃ", "shru")
     )
 
     // 3 main rows of core Gujarati consonants
@@ -198,7 +205,10 @@ class GujaratiImeService : InputMethodService() {
         super.onStartInputView(info, restarting)
         refreshPreferences()
         wordBuffer.setLength(0)
-        isShiftLayer = false
+        val inputClass = (info?.inputType ?: 0) and InputType.TYPE_MASK_CLASS
+        isShiftLayer = inputClass == InputType.TYPE_CLASS_NUMBER ||
+            inputClass == InputType.TYPE_CLASS_PHONE ||
+            inputClass == InputType.TYPE_CLASS_DATETIME
         if (::keyboardRoot.isInitialized) {
             applyHeightScale()
             renderModeToggle()
@@ -208,10 +218,56 @@ class GujaratiImeService : InputMethodService() {
         }
     }
 
+    override fun onWindowShown() {
+        super.onWindowShown()
+        refreshPreferences()
+        if (::keyboardRoot.isInitialized) {
+            applyHeightScale()
+            renderModeToggle()
+        }
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(
+            oldSelStart,
+            oldSelEnd,
+            newSelStart,
+            newSelEnd,
+            candidatesStart,
+            candidatesEnd
+        )
+        if (wordBuffer.isEmpty()) return
+        val hasSelection = newSelStart != newSelEnd
+        val noCandidates = candidatesStart == -1 && candidatesEnd == -1
+        val cursorLeftCandidate = !noCandidates &&
+            (newSelStart < candidatesStart || newSelStart > candidatesEnd)
+        if (hasSelection || noCandidates || cursorLeftCandidate) {
+            wordBuffer.setLength(0)
+            if (::keyboardRoot.isInitialized) {
+                tvPreviewGujarati.text = ""
+                tvPreviewRoman.text = getString(R.string.preview_placeholder)
+                tvPreviewRoman.setTextColor(ContextCompat.getColor(this, R.color.text_muted))
+                chip1CommitValue = null
+                chip2CommitValue = null
+                chipAlt1.visibility = View.GONE
+                chipAlt2.visibility = View.GONE
+                renderMatraBar()
+            }
+        }
+    }
+
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
         stopBackspaceRepeat()
         commitBuffer()
+        currentInputConnection?.finishComposingText()
     }
 
     override fun onDestroy() {
@@ -296,7 +352,7 @@ class GujaratiImeService : InputMethodService() {
         }
 
         chipAlt1.setOnClickListener {
-            val chosen = chipAlt1.text?.toString().orEmpty()
+            val chosen = chip1CommitValue ?: chipAlt1.text?.toString().orEmpty()
             if (chosen.isNotEmpty()) {
                 performHaptic(it)
                 commitCustomRoman(chosen, addSpace = true)
@@ -304,7 +360,7 @@ class GujaratiImeService : InputMethodService() {
         }
 
         chipAlt2.setOnClickListener {
-            val chosen = chipAlt2.text?.toString().orEmpty()
+            val chosen = chip2CommitValue ?: chipAlt2.text?.toString().orEmpty()
             if (chosen.isNotEmpty()) {
                 performHaptic(it)
                 commitCustomRoman(chosen, addSpace = true)
@@ -491,15 +547,41 @@ class GujaratiImeService : InputMethodService() {
         // Show live converted Romanized text directly inside WhatsApp/target app via composing text
         ic?.setComposingText(romanized, 1)
 
+        chip1CommitValue = null
+        chip2CommitValue = null
+
+        val orthoFix = GujaratiRomanizer.getOrthographyCorrection(gujaratiWord)
+        val orthoHints = GujaratiRomanizer.getOrthographySuggestions(gujaratiWord)
         val alts = GujaratiRomanizer.getAlternates(gujaratiWord, romanized, currentMode, customOverrides)
-        if (alts.isNotEmpty()) {
-            chipAlt1.text = alts[0]
+
+        val chipItems = ArrayList<Pair<String, String>>(2)
+        if (orthoFix != null) {
+            chipItems.add(orthoFix.suggested to orthoFix.roman)
+        } else {
+            for (hintGu in orthoHints) {
+                if (hintGu != gujaratiWord && chipItems.size < 1) {
+                    val hintRoman = GujaratiRomanizer.romanizeWord(hintGu, currentMode, customOverrides)
+                    chipItems.add(hintGu to hintRoman)
+                }
+            }
+        }
+        for (alt in alts) {
+            if (chipItems.size >= 2) break
+            if (chipItems.none { it.second.equals(alt, ignoreCase = true) }) {
+                chipItems.add(alt to alt)
+            }
+        }
+
+        if (chipItems.isNotEmpty()) {
+            chipAlt1.text = chipItems[0].first
+            chip1CommitValue = chipItems[0].second
             chipAlt1.visibility = View.VISIBLE
         } else {
             chipAlt1.visibility = View.GONE
         }
-        if (alts.size > 1) {
-            chipAlt2.text = alts[1]
+        if (chipItems.size > 1) {
+            chipAlt2.text = chipItems[1].first
+            chip2CommitValue = chipItems[1].second
             chipAlt2.visibility = View.VISIBLE
         } else {
             chipAlt2.visibility = View.GONE
@@ -572,7 +654,7 @@ class GujaratiImeService : InputMethodService() {
             actionId != EditorInfo.IME_ACTION_UNSPECIFIED &&
             (imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) == 0
 
-        if (hasEnterAction && actionId != EditorInfo.IME_ACTION_NEXT) {
+        if (hasEnterAction) {
             ic.performEditorAction(actionId)
         } else {
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))

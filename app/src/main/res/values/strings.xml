@@ -29,7 +29,7 @@
     <string name="setting_height">Keyboard Height</string>
 
     <string name="custom_dict_title">Custom Word Overrides</string>
-    <string name="custom_dict_desc">Force your preferred English spelling for any Gujarati word.</string>
+    <string name="custom_dict_desc">850+ Gujarati &amp; English chat words are built in. Add your own high-priority override for any word.</string>
     <string name="add_word">Add Word</string>
     <string name="edit_word">Edit Word</string>
     <string name="hint_gujarati_word">Gujarati word (e.g. છો)</string>

@@ -97,11 +97,11 @@ const VOWEL_ROWS: KeyDef[][] = [
   [
     { ch: 'ત્ર', hint: 'tr' },
     { ch: 'શ્ર', hint: 'shr' },
-    { ch: 'દ્ધ', hint: 'ddh' },
-    { ch: 'દ્વ', hint: 'dv' },
+    { ch: 'શૃ', hint: 'shru' },
+    { ch: 'દ્રા', hint: 'dra' },
+    { ch: 'દ્વા', hint: 'dwa' },
     { ch: 'કૃ', hint: 'kru' },
-    { ch: 'પ્ર', hint: 'pr' },
-    { ch: 'ક્ર', hint: 'kr' },
+    { ch: 'હૃ', hint: 'hru' },
   ],
   [
     { ch: '।', hint: '.' },

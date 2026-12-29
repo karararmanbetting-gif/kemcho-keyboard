@@ -854,6 +854,250 @@ export const CASUAL_DICTIONARY: Record<string, string> = {
   'દસ': 'das',
   'સો': 'so',
   'હજાર': 'hajar',
+
+  // Everyday English loanwords commonly typed in Gujarati script
+  'ફ્યુચર': 'future',
+  'ફયુચર': 'future',
+  'મોબાઈલ': 'mobile',
+  'મોબાઇલ': 'mobile',
+  'વિડિયો': 'video',
+  'વિડિઓ': 'video',
+  'ફોટો': 'photo',
+  'સિસ્ટમ': 'system',
+  'ફ્રેન્ડ': 'friend',
+  'ફ્રેન્ડ્સ': 'friends',
+  'કંપની': 'company',
+  'સિક્યુરિટી': 'security',
+  'અપડેટ': 'update',
+  'ઓપ્શન': 'option',
+  'ટેન્શન': 'tension',
+  'પોઝિશન': 'position',
+  'લોકેશન': 'location',
+  'કનેક્શન': 'connection',
+  'ઇન્ફોર્મેશન': 'information',
+  'એપ્લિકેશન': 'application',
+  'ઇન્ટરનેટ': 'internet',
+  'ઓનલાઈન': 'online',
+  'ઓનલાઇન': 'online',
+  'ઓફલાઈન': 'offline',
+  'ઓફલાઇન': 'offline',
+  'પ્રોબ્લેમ': 'problem',
+  'સોલ્યુશન': 'solution',
+  'પ્લાન': 'plan',
+  'ટાઈમ': 'time',
+  'ટાઇમ': 'time',
+  'મીટિંગ': 'meeting',
+  'મિટિંગ': 'meeting',
+  'બિઝનેસ': 'business',
+  'માર્કેટ': 'market',
+  'બજેટ': 'budget',
+  'પેમેન્ટ': 'payment',
+  'એકાઉન્ટ': 'account',
+  'પાસવર્ડ': 'password',
+  'નંબર': 'number',
+  'સ્પેલિંગ': 'spelling',
+  'ઇંગ્લિશ': 'english',
+  'કીબોર્ડ': 'keyboard',
+  'ડાઉનલોડ': 'download',
+  'અપલોડ': 'upload',
+  'સેટિંગ': 'setting',
+  'સેટિંગ્સ': 'settings',
+  'ફાઈલ': 'file',
+  'ફાઇલ': 'file',
+  'લિંક': 'link',
+  'સ્ટેટસ': 'status',
+  'ગ્રુપ': 'group',
+  'પ્રોફાઈલ': 'profile',
+  'પ્રોફાઇલ': 'profile',
+  'નોટિફિકેશન': 'notification',
+  'રિપ્લાય': 'reply',
+  'કોલ': 'call',
+  'ચેક': 'check',
+  'ઓર્ડર': 'order',
+  'ડિલિવરી': 'delivery',
+  'સર્વિસ': 'service',
+  'સપોર્ટ': 'support',
+  'હેલ્પ': 'help',
+  'થેંક્સ': 'thanks',
+  'વેલકમ': 'welcome',
+  'બર્થડે': 'birthday',
+  'પાર્ટી': 'party',
+  'ફેમિલી': 'family',
+  'ડોક્ટર': 'doctor',
+  'એન્જિનિયર': 'engineer',
+  'સ્ટુડન્ટ': 'student',
+  'ટીચર': 'teacher',
+  'એક્ઝામ': 'exam',
+  'રિઝલ્ટ': 'result',
+  'જોબ': 'job',
+  'સેલેરી': 'salary',
+  'ઓફર': 'offer',
+  'શોપિંગ': 'shopping',
+  'ટિકિટ': 'ticket',
+  'હોટલ': 'hotel',
+  'રેસ્ટોરન્ટ': 'restaurant',
+  'ફૂડ': 'food',
+  'પિઝા': 'pizza',
+  'બર્ગર': 'burger',
+  'આઈસ્ક્રીમ': 'icecream',
+  'આઇસ્ક્રીમ': 'icecream',
+  'મ્યુઝિક': 'music',
+  'મૂવી': 'movie',
+  'ગેમ': 'game',
+  'ક્રિકેટ': 'cricket',
+  'મેચ': 'match',
+  'ટીમ': 'team',
+  'લેપટોપ': 'laptop',
+  'કમ્પ્યુટર': 'computer',
+  'બેટરી': 'battery',
+  'ચાર્જર': 'charger',
+  'કેમેરા': 'camera',
+  'સ્ક્રીન': 'screen',
+  'બટન': 'button',
+  'ચેટ': 'chat',
+  'વોટ્સએપ': 'whatsapp',
+  'ઇન્સ્ટાગ્રામ': 'instagram',
+  'યુટ્યુબ': 'youtube',
+  'ગૂગલ': 'google',
+  'ફેસબુક': 'facebook',
+  'મેઈલ': 'mail',
+  'મેઇલ': 'mail',
+  'ઈમેઈલ': 'email',
+  'ઇમેઇલ': 'email',
+  'સર': 'sir',
+  'મેડમ': 'madam',
+  'બોસ': 'boss',
+  'ક્લાયન્ટ': 'client',
+  'પ્રોજેક્ટ': 'project',
+  'રિપોર્ટ': 'report',
+  'ડેટા': 'data',
+  'એરર': 'error',
+  'ચેન્જ': 'change',
+  'સ્ટાર્ટ': 'start',
+  'સ્ટોપ': 'stop',
+  'ઓપન': 'open',
+  'ક્લોઝ': 'close',
+  'સેવ': 'save',
+  'ડિલીટ': 'delete',
+  'એડિટ': 'edit',
+  'શેર': 'share',
+  'કોપી': 'copy',
+  'પેસ્ટ': 'paste',
+  'સેન્ડ': 'send',
+  'રિસીવ': 'receive',
+  'ટેસ્ટ': 'test',
+  'લેવલ': 'level',
+  'ક્વોલિટી': 'quality',
+  'એડ્રેસ': 'address',
+  'સિટી': 'city',
+  'રોડ': 'road',
+  'કાર': 'car',
+  'બાઈક': 'bike',
+  'બાઇક': 'bike',
+  'ફ્લાઈટ': 'flight',
+  'ફ્લાઇટ': 'flight',
+  'એરપોર્ટ': 'airport',
+  'રેડી': 'ready',
+  'બિઝી': 'busy',
+  'ફ્રી': 'free',
+  'લેટ': 'late',
+  'ફાસ્ટ': 'fast',
+  'સ્લો': 'slow',
+  'ન્યુ': 'new',
+  'ન્યૂ': 'new',
+  'ઓલ્ડ': 'old',
+  'સ્માર્ટ': 'smart',
+  'બેસ્ટ': 'best',
+  'ગ્રેટ': 'great',
+  'નાઈસ': 'nice',
+  'નાઇસ': 'nice',
+  'સુપર': 'super',
+  'સિમ્પલ': 'simple',
+  'ડિફરન્ટ': 'different',
+  'સેમ': 'same',
+  'સ્પેશિયલ': 'special',
+  'નોર્મલ': 'normal',
+  'ફાઈનલ': 'final',
+  'ફાઇનલ': 'final',
+  'ઓફિશિયલ': 'official',
+  'એક્સ્ટ્રા': 'extra',
+  'નેક્સ્ટ': 'next',
+  'લાસ્ટ': 'last',
+  'ફર્સ્ટ': 'first',
+  'પર્સનલ': 'personal',
+  'પબ્લિક': 'public',
+  'પ્રાઈવેટ': 'private',
+  'પ્રાઇવેટ': 'private',
+  'રિયલ': 'real',
+  'ફેક': 'fake',
+  'ડાયરેક્ટ': 'direct',
+  'ટ્રાય': 'try',
+  'વેઈટ': 'wait',
+  'વેઇટ': 'wait',
+  'ફીલ': 'feel',
+  'લવ': 'love',
+  'લાઈક': 'like',
+  'લાઇક': 'like',
+  'મિસ': 'miss',
+  'હોપ': 'hope',
+  'શોર': 'sure',
+  'સીરિયસ': 'serious',
+  'હેપ્પી': 'happy',
+
+  // Complex conjuncts & Sanskrit orthography words
+  'દ્વારકા': 'dwarka',
+  'શૃંગાર': 'shringar',
+  'પરીક્ષા': 'pariksha',
+  'દ્રાક્ષ': 'draksh',
+  'દ્રવ્ય': 'dravya',
+  'સમુદ્ર': 'samudra',
+  'ઋષિ': 'rushi',
+  'ઋતુ': 'rutu',
+  'ઋણ': 'run',
+  'શૃંખલા': 'shrunkhla',
+  'કૃપા': 'krupa',
+  'હૃદય': 'hruday',
+  'દૃષ્ટિ': 'drashti',
+  'વૃક્ષ': 'vruksh',
+  'મૃત્યુ': 'mrutyu',
+  'ગૃહ': 'gruh',
+  'પૃથ્વી': 'pruthvi',
+  'વિદ્યાર્થી': 'vidyarthi',
+  'વિદ્યા': 'vidya',
+  'પ્રાર્થના': 'prarthana',
+  'સ્વતંત્ર': 'swatantra',
+  'સંસ્કૃતિ': 'sanskruti',
+  'આશ્ચર્ય': 'ashcharya',
+  'શ્રદ્ધા': 'shraddha',
+  'શ્રેષ્ઠ': 'shreshtha',
+  'ક્ષમા': 'kshama',
+  'ક્ષેત્ર': 'kshetra',
+  'જ્ઞાન': 'gyan',
+  'વિજ્ઞાન': 'vigyan',
+  'ચંદ્ર': 'chandra',
+  'નરેન્દ્ર': 'narendra',
+  'રાજેન્દ્ર': 'rajendra',
+  'પવિત્ર': 'pavitra',
+  'ચિત્ર': 'chitra',
+  'સૂત્ર': 'sutra',
+  'રાષ્ટ્ર': 'rashtra',
+  'મહારાષ્ટ્ર': 'maharashtra',
+  'સ્વાસ્થ્ય': 'swasthya',
+  'અધ્યક્ષ': 'adhyaksh',
+  'વિશ્વાસ': 'vishwas',
+  'પ્રયાસ': 'prayas',
+  'લક્ષ્ય': 'lakshya',
+  'રક્ષા': 'raksha',
+  'શિક્ષા': 'shiksha',
+  'દીક્ષા': 'diksha',
+  'ઈશ્વર': 'ishwar',
+  'ભવિષ્ય': 'bhavishya',
+  'સત્ય': 'satya',
+  'ધર્મ': 'dharm',
+  'કર્મ': 'karm',
+  'પર્વત': 'parvat',
+  'દર્શન': 'darshan',
+  'સંપૂર્ણ': 'sampurna',
 };
 
 export const DETAILED_DICTIONARY: Record<string, string> = {
@@ -1080,6 +1324,41 @@ function transliterateWordAlgorithmic(word: string, style: SpellingStyle): strin
     if (ch === '\u0A9A' && next === VIRAMA && next2 === '\u0A9B') {
       units.push({
         text: style === 'detailed' ? 'chchh' : 'chh',
+        isConsonant: true,
+        isConjunct: true,
+        hasExplicitVowel: false,
+        hasTrailingVirama: false,
+        hasAnusvara: false,
+        isDigitOrOther: false,
+        originalChar: ch,
+      });
+      i += 2;
+      if (chars[i + 1] === VIRAMA) {
+        units[units.length - 1].hasTrailingVirama = true;
+        i++;
+      } else if (chars[i + 1] && isMatra(chars[i + 1])) {
+        units[units.length - 1].text += matraMap[chars[i + 1]];
+        units[units.length - 1].hasExplicitVowel = true;
+        i++;
+      }
+      continue;
+    }
+
+    // Complex conjuncts: દ્ર -> dr, દ્વ -> dw/dv, ત્ર -> tr, શ્ર -> shr
+    if (
+      next === VIRAMA &&
+      ((ch === '\u0AA6' && (next2 === '\u0AB0' || next2 === '\u0AB5')) ||
+        (ch === '\u0AA4' && next2 === '\u0AB0') ||
+        (ch === '\u0AB6' && next2 === '\u0AB0'))
+    ) {
+      let conjText = 'tr';
+      if (ch === '\u0AA6' && next2 === '\u0AB0') conjText = 'dr';
+      else if (ch === '\u0AA6' && next2 === '\u0AB5') {
+        conjText = style === 'detailed' ? 'dv' : 'dw';
+      } else if (ch === '\u0AB6' && next2 === '\u0AB0') conjText = 'shr';
+
+      units.push({
+        text: conjText,
         isConsonant: true,
         isConjunct: true,
         hasExplicitVowel: false,
@@ -1346,6 +1625,23 @@ export function getWordAlternates(
     'હંમેશા': ['hamesha', 'hammesha'],
     'શુભેચ્છા': ['shubhechchha', 'shubhechha'],
     'લગ્ન': ['lagna', 'lagn'],
+    'ફ્યુચર': ['fyuchar', 'future'],
+    'ફયુચર': ['fyuchar', 'future'],
+    'ઓપ્શન': ['opshan', 'option'],
+    'ટેન્શન': ['tenshan', 'tension'],
+    'મોબાઈલ': ['mobail', 'mobile'],
+    'મોબાઇલ': ['mobail', 'mobile'],
+    'સિસ્ટમ': ['sistam', 'system'],
+    'સ્પેલિંગ': ['speling', 'spelling'],
+    'વિડિયો': ['vidiyo', 'video'],
+    'બસ': ['bus', 'bas'],
+    'દ્વારકા': ['dvarka', 'dwarka'],
+    'શૃંગાર': ['shungar', 'shrungar', 'shringar'],
+    'પરીક્ષા': ['pareeksha', 'pariksha'],
+    'દ્રાક્ષ': ['draksha', 'draksh'],
+    'ઋષિ': ['rishi', 'rushi'],
+    'ઋતુ': ['ritu', 'rutu'],
+    'કૃષ્ણ': ['krushna', 'krishna'],
   };
 
   for (const cand of POPULAR_ALTS[guWord] || []) {
@@ -1364,9 +1660,85 @@ export function getWordAlternates(
   return Array.from(alts).slice(0, 3);
 }
 
+export interface OrthographyCorrection {
+  suggested: string;
+  roman: string;
+  reason: string;
+}
+
 /**
- * Predicts matching Gujarati words from the built-in 500+ word dictionary
- * as the user types a prefix (like Gboard predictive bar!).
+ * Common Gujarati spelling & conjunct mistakes mapped to the standard form
+ * (long/short vowels, complex conjuncts like દ્વા / દ્રા / શૃ / ક્ષ, and Sanskrit ઋ).
+ */
+export const ORTHOGRAPHY_CORRECTIONS: Record<string, { suggested: string; roman: string; reason: string }> = {
+  'પરિક્ષા': { suggested: 'પરીક્ષા', roman: 'pariksha', reason: 'દીર્ઘ ી' },
+  'પરિક્શા': { suggested: 'પરીક્ષા', roman: 'pariksha', reason: 'ક્ષ જોડાક્ષર' },
+  'પરીક્શા': { suggested: 'પરીક્ષા', roman: 'pariksha', reason: 'ક્ષ જોડાક્ષર' },
+  'દવારકા': { suggested: 'દ્વારકા', roman: 'dwarka', reason: 'દ્વા જોડાક્ષર' },
+  'દ્વાર્કા': { suggested: 'દ્વારકા', roman: 'dwarka', reason: 'દ્વારકા જોડણી' },
+  'દ્વરકા': { suggested: 'દ્વારકા', roman: 'dwarka', reason: 'દ્વા કાનો' },
+  'શ્રીંગાર': { suggested: 'શૃંગાર', roman: 'shringar', reason: 'શૃ માત્રા' },
+  'શ્રુંગાર': { suggested: 'શૃંગાર', roman: 'shringar', reason: 'શૃ માત્રા' },
+  'શ્રિંગાર': { suggested: 'શૃંગાર', roman: 'shringar', reason: 'શૃ માત્રા' },
+  'શુંગાર': { suggested: 'શૃંગાર', roman: 'shringar', reason: 'શૃ માત્રા' },
+  'રુષિ': { suggested: 'ઋષિ', roman: 'rushi', reason: 'સંસ્કૃત ઋ' },
+  'રૂષિ': { suggested: 'ઋષિ', roman: 'rushi', reason: 'સંસ્કૃત ઋ' },
+  'રુતુ': { suggested: 'ઋતુ', roman: 'rutu', reason: 'સંસ્કૃત ઋ' },
+  'રૂતુ': { suggested: 'ઋતુ', roman: 'rutu', reason: 'સંસ્કૃત ઋ' },
+  'દરાક્ષ': { suggested: 'દ્રાક્ષ', roman: 'draksh', reason: 'દ્રા જોડાક્ષર' },
+  'દ્રક્ષ': { suggested: 'દ્રાક્ષ', roman: 'draksh', reason: 'દ્રા કાનો' },
+  'ક્રીષ્ણ': { suggested: 'કૃષ્ણ', roman: 'krishna', reason: 'કૃ માત્રા' },
+  'ક્રુષ્ણ': { suggested: 'કૃષ્ણ', roman: 'krishna', reason: 'કૃ માત્રા' },
+  'સંસ્ક્રુતિ': { suggested: 'સંસ્કૃતિ', roman: 'sanskruti', reason: 'કૃ માત્રા' },
+  'પ્રુથ્વી': { suggested: 'પૃથ્વી', roman: 'pruthvi', reason: 'પૃ માત્રા' },
+  'પૃથવિ': { suggested: 'પૃથ્વી', roman: 'pruthvi', reason: 'દીર્ઘ ી' },
+  'વ્રુક્ષ': { suggested: 'વૃક્ષ', roman: 'vruksh', reason: 'વૃ + ક્ષ' },
+  'વૃક્શ': { suggested: 'વૃક્ષ', roman: 'vruksh', reason: 'ક્ષ જોડાક્ષર' },
+  'હ્રદય': { suggested: 'હૃદય', roman: 'hruday', reason: 'હૃ માત્રા' },
+  'હ્રુદય': { suggested: 'હૃદય', roman: 'hruday', reason: 'હૃ માત્રા' },
+  'આશિર્વાદ': { suggested: 'આશીર્વાદ', roman: 'ashirvad', reason: 'દીર્ઘ ી' },
+  'આર્શિવાદ': { suggested: 'આશીર્વાદ', roman: 'ashirvad', reason: 'રેફ વ પર' },
+  'સમુદર': { suggested: 'સમુદ્ર', roman: 'samudra', reason: 'દ્ર જોડાક્ષર' },
+  'સમૂદ્ર': { suggested: 'સમુદ્ર', roman: 'samudra', reason: 'હ્રસ્વ ુ' },
+  'ચંદર': { suggested: 'ચંદ્ર', roman: 'chandra', reason: 'દ્ર જોડાક્ષર' },
+  'વિસ્વાસ': { suggested: 'વિશ્વાસ', roman: 'vishwas', reason: 'શ્વ જોડાક્ષર' },
+  'શ્રધા': { suggested: 'શ્રદ્ધા', roman: 'shraddha', reason: 'દ્ધ જોડાક્ષર' },
+  'શ્રધ્ધા': { suggested: 'શ્રદ્ધા', roman: 'shraddha', reason: 'દ્ધ જોડાક્ષર' },
+  'ઈશવર': { suggested: 'ઈશ્વર', roman: 'ishwar', reason: 'શ્વ જોડાક્ષર' },
+  'ઇશ્વર': { suggested: 'ઈશ્વર', roman: 'ishwar', reason: 'દીર્ઘ ઈ' },
+  'મ્રુત્યુ': { suggested: 'મૃત્યુ', roman: 'mrutyu', reason: 'મૃ માત્રા' },
+  'વિદ્યાર્થિ': { suggested: 'વિદ્યાર્થી', roman: 'vidyarthi', reason: 'દીર્ઘ ી' },
+  'સંપુર્ણ': { suggested: 'સંપૂર્ણ', roman: 'sampurna', reason: 'દીર્ઘ ૂ' },
+  'દિવાલિ': { suggested: 'દિવાળી', roman: 'diwali', reason: 'દીર્ઘ ી' },
+  'નવરાત્રિ': { suggested: 'નવરાત્રી', roman: 'navratri', reason: 'દીર્ઘ ી' },
+  'ગુજરાતિ': { suggested: 'ગુજરાતી', roman: 'gujarati', reason: 'દીર્ઘ ી' },
+};
+
+const ORTHOGRAPHY_TRIGGERS: Record<string, string[]> = {
+  'દ્': ['દ્વારકા', 'દ્વારા'],
+  'દ્વ': ['દ્વારકા'],
+  'દ્વા': ['દ્વારકા'],
+  'દ્ર': ['દ્રાક્ષ', 'દ્રવ્ય'],
+  'દ્રા': ['દ્રાક્ષ'],
+  'શૃ': ['શૃંગાર', 'શૃંખલા'],
+  'ઋ': ['ઋષિ', 'ઋતુ', 'ઋણ'],
+  'ક્ષ': ['ક્ષમા', 'ક્ષેત્ર', 'પરીક્ષા'],
+  'કૃ': ['કૃષ્ણ', 'કૃપા'],
+  'હૃ': ['હૃદય'],
+  'પૃ': ['પૃથ્વી'],
+  'વૃ': ['વૃક્ષ'],
+  'પરિ': ['પરીક્ષા'],
+};
+
+export function getOrthographyCorrection(word: string): OrthographyCorrection | null {
+  const clean = word.trim();
+  if (!clean) return null;
+  return ORTHOGRAPHY_CORRECTIONS[clean] ?? null;
+}
+
+/**
+ * Predicts matching Gujarati words from the built-in 900+ word dictionary
+ * (including orthography fixes and complex conjunct triggers like દ્વા, દ્રા, શૃ, ક્ષ, ઋ).
  */
 export function getPredictiveWords(prefix: string, customDict: Record<string, string>): string[] {
   const clean = prefix.trim();
@@ -1374,6 +1746,19 @@ export function getPredictiveWords(prefix: string, customDict: Record<string, st
 
   const matches: string[] = [];
   const seen = new Set<string>();
+
+  const correction = ORTHOGRAPHY_CORRECTIONS[clean];
+  if (correction && !seen.has(correction.suggested)) {
+    matches.push(correction.suggested);
+    seen.add(correction.suggested);
+  }
+
+  for (const w of ORTHOGRAPHY_TRIGGERS[clean] || []) {
+    if (!seen.has(w)) {
+      matches.push(w);
+      seen.add(w);
+    }
+  }
 
   for (const w of Object.keys(customDict)) {
     if (w.startsWith(clean) && !seen.has(w)) {

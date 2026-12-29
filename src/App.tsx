@@ -8,6 +8,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  GraduationCap,
   Keyboard,
   RotateCcw,
   Send,
@@ -19,11 +20,13 @@ import {
 } from 'lucide-react';
 import { AppSheet, SheetTab } from './components/AppSheet';
 import { GujaratiKeyboard } from './components/GujaratiKeyboard';
+import { LearnProgress } from './components/LearnPanel';
 import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import {
   CasingMode,
   SpellingStyle,
   getLetterBreakdown,
+  getOrthographyCorrection,
   getWordAlternates,
   transliterateGujaratiToGujlish,
 } from './utils/gujaratiTransliterator';
@@ -40,6 +43,7 @@ const STORAGE_KEYS = {
   messages: 'kemcho_messages_v1',
   customDict: 'kemcho_custom_dict_v1',
   prefs: 'kemcho_prefs_v1',
+  learn: 'kemcho_learn_v1',
 };
 
 const DEFAULT_MESSAGES: SentMessage[] = [
@@ -100,6 +104,9 @@ export default function App() {
   const [messages, setMessages] = useState<SentMessage[]>(() =>
     loadJson<SentMessage[]>(STORAGE_KEYS.messages, DEFAULT_MESSAGES)
   );
+  const [learnProgress, setLearnProgress] = useState<LearnProgress>(() =>
+    loadJson<LearnProgress>(STORAGE_KEYS.learn, { readIds: [], masteredQuizIds: [] })
+  );
 
   const [inputText, setInputText] = useState<string>('કેમ છો');
   const [cursorPos, setCursorPos] = useState<number>('કેમ છો'.length);
@@ -141,6 +148,14 @@ export default function App() {
       // ignore storage errors
     }
   }, [messages]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.learn, JSON.stringify(learnProgress));
+    } catch {
+      // ignore storage errors
+    }
+  }, [learnProgress]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -208,6 +223,11 @@ export default function App() {
     if (!activeWordInfo) return [];
     return getWordAlternates(activeWordInfo.word, activeWordRoman, options);
   }, [activeWordInfo, activeWordRoman, options]);
+
+  const activeOrthographyFix = useMemo(() => {
+    if (!activeWordInfo) return null;
+    return getOrthographyCorrection(activeWordInfo.word);
+  }, [activeWordInfo]);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -446,6 +466,16 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => openSheet('learn')}
+              title={prefs.uiLang === 'en' ? 'Learn Gujarati' : prefs.uiLang === 'hi' ? 'गुजराती सीखें' : 'ગુજરાતી શીખો'}
+              aria-label="Learn Gujarati"
+              className="w-9 h-9 rounded-lg hover:bg-white/15 flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <GraduationCap className="w-[19px] h-[19px]" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => openSheet('phrases')}
               title={copy.tabPhrases}
               aria-label={copy.tabPhrases}
@@ -554,6 +584,20 @@ export default function App() {
                   >
                     {gujlishOutput}
                   </span>
+
+                  {activeOrthographyFix && activeWordInfo && (
+                    <button
+                      type="button"
+                      onClick={() => handleReplaceActiveWord(activeOrthographyFix.suggested)}
+                      title={`${activeWordInfo.word} → ${activeOrthographyFix.suggested} (${activeOrthographyFix.reason})`}
+                      className="h-[24px] px-2 rounded-md bg-amber-50 border border-amber-400/70 text-amber-900 hover:bg-amber-500 hover:text-white text-[11px] font-semibold whitespace-nowrap transition-colors cursor-pointer shrink-0 flex items-center gap-1"
+                    >
+                      <span className="font-gujarati">{activeOrthographyFix.suggested}</span>
+                      <span className="opacity-70 font-mono text-[10px]">
+                        {activeOrthographyFix.roman}
+                      </span>
+                    </button>
+                  )}
 
                   {activeWordAlts.length > 0 && activeWordInfo ? (
                     <div className="flex items-center gap-1 pl-2 border-l border-[#CBD5E1] shrink-0">
@@ -757,6 +801,19 @@ export default function App() {
         pwaInstalled={pwa.isInstalled}
         pwaIsIOS={pwa.isIOS}
         onInstallPWA={pwa.install}
+        learnProgress={learnProgress}
+        onMarkRead={(id) =>
+          setLearnProgress((prev) =>
+            prev.readIds.includes(id) ? prev : { ...prev, readIds: [...prev.readIds, id] }
+          )
+        }
+        onMarkQuizMastered={(id) =>
+          setLearnProgress((prev) =>
+            prev.masteredQuizIds.includes(id)
+              ? prev
+              : { ...prev, masteredQuizIds: [...prev.masteredQuizIds, id] }
+          )
+        }
       />
 
       {/* Quick Toast Feedback */}

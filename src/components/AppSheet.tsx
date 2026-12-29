@@ -7,9 +7,10 @@ import {
   TransliterationOptions,
   transliterateGujaratiToGujlish,
 } from '../utils/gujaratiTransliterator';
+import { LearnPanel, LearnProgress } from './LearnPanel';
 import { UiCopy, UiLanguage } from '../utils/uiStrings';
 
-export type SheetTab = 'phrases' | 'dictionary' | 'settings';
+export type SheetTab = 'learn' | 'phrases' | 'dictionary' | 'settings';
 
 interface AppSheetProps {
   open: boolean;
@@ -38,6 +39,9 @@ interface AppSheetProps {
   pwaInstalled: boolean;
   pwaIsIOS: boolean;
   onInstallPWA: () => void;
+  learnProgress: LearnProgress;
+  onMarkRead: (id: string) => void;
+  onMarkQuizMastered: (id: string) => void;
 }
 
 export function AppSheet({
@@ -67,6 +71,9 @@ export function AppSheet({
   pwaInstalled,
   pwaIsIOS,
   onInstallPWA,
+  learnProgress,
+  onMarkRead,
+  onMarkQuizMastered,
 }: AppSheetProps) {
   const [guWord, setGuWord] = useState('');
   const [enWord, setEnWord] = useState('');
@@ -104,9 +111,13 @@ export function AppSheet({
 
         {/* Sheet header tabs + close */}
         <div className="px-4 py-2.5 border-b border-[#E2E8F0] flex items-center gap-2">
-          <div className="flex-1 grid grid-cols-3 gap-1 p-1 bg-[#EEF1F5] rounded-xl">
+          <div className="flex-1 grid grid-cols-4 gap-1 p-1 bg-[#EEF1F5] rounded-xl">
             {(
               [
+                {
+                  id: 'learn',
+                  label: uiLang === 'hi' ? 'सीखें' : uiLang === 'gu' ? 'શીખો' : 'Learn',
+                },
                 { id: 'phrases', label: copy.tabPhrases },
                 { id: 'dictionary', label: copy.tabDictionary },
                 {
@@ -142,6 +153,19 @@ export function AppSheet({
 
         {/* Sheet body */}
         <div className="flex-1 overflow-y-auto p-4 pb-safe">
+          {activeTab === 'learn' && (
+            <LearnPanel
+              uiLang={uiLang}
+              progress={learnProgress}
+              onMarkRead={onMarkRead}
+              onMarkQuizMastered={onMarkQuizMastered}
+              onPracticeInKeyboard={(gu) => {
+                onUsePhrase(gu);
+                onClose();
+              }}
+            />
+          )}
+
           {activeTab === 'phrases' && (
             <div className="divide-y divide-[#F1F5F9]">
               {QUICK_PHRASES.map((p) => {

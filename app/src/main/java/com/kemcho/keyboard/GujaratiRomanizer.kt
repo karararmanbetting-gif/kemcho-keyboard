@@ -924,7 +924,248 @@ object GujaratiRomanizer {
         "નવ" to "nav",
         "દસ" to "das",
         "સો" to "so",
-        "હજાર" to "hajar"
+        "હજાર" to "hajar",
+        // Everyday English loanwords commonly typed in Gujarati script
+        "ફ્યુચર" to "future",
+        "ફયુચર" to "future",
+        "મોબાઈલ" to "mobile",
+        "મોબાઇલ" to "mobile",
+        "વિડિયો" to "video",
+        "વિડિઓ" to "video",
+        "ફોટો" to "photo",
+        "સિસ્ટમ" to "system",
+        "ફ્રેન્ડ" to "friend",
+        "ફ્રેન્ડ્સ" to "friends",
+        "સિક્યુરિટી" to "security",
+        "અપડેટ" to "update",
+        "ઓપ્શન" to "option",
+        "ટેન્શન" to "tension",
+        "પોઝિશન" to "position",
+        "લોકેશન" to "location",
+        "કનેક્શન" to "connection",
+        "ઇન્ફોર્મેશન" to "information",
+        "એપ્લિકેશન" to "application",
+        "ઇન્ટરનેટ" to "internet",
+        "ઓનલાઈન" to "online",
+        "ઓનલાઇન" to "online",
+        "ઓફલાઈન" to "offline",
+        "ઓફલાઇન" to "offline",
+        "પ્રોબ્લેમ" to "problem",
+        "સોલ્યુશન" to "solution",
+        "પ્લાન" to "plan",
+        "ટાઈમ" to "time",
+        "ટાઇમ" to "time",
+        "મીટિંગ" to "meeting",
+        "મિટિંગ" to "meeting",
+        "બિઝનેસ" to "business",
+        "માર્કેટ" to "market",
+        "બજેટ" to "budget",
+        "પેમેન્ટ" to "payment",
+        "એકાઉન્ટ" to "account",
+        "પાસવર્ડ" to "password",
+        "નંબર" to "number",
+        "સ્પેલિંગ" to "spelling",
+        "ઇંગ્લિશ" to "english",
+        "કીબોર્ડ" to "keyboard",
+        "ડાઉનલોડ" to "download",
+        "અપલોડ" to "upload",
+        "સેટિંગ" to "setting",
+        "સેટિંગ્સ" to "settings",
+        "ફાઈલ" to "file",
+        "ફાઇલ" to "file",
+        "લિંક" to "link",
+        "સ્ટેટસ" to "status",
+        "ગ્રુપ" to "group",
+        "પ્રોફાઈલ" to "profile",
+        "પ્રોફાઇલ" to "profile",
+        "નોટિફિકેશન" to "notification",
+        "રિપ્લાય" to "reply",
+        "કોલ" to "call",
+        "ચેક" to "check",
+        "ઓર્ડર" to "order",
+        "ડિલિવરી" to "delivery",
+        "સર્વિસ" to "service",
+        "સપોર્ટ" to "support",
+        "હેલ્પ" to "help",
+        "થેંક્સ" to "thanks",
+        "વેલકમ" to "welcome",
+        "બર્થડે" to "birthday",
+        "પાર્ટી" to "party",
+        "ફેમિલી" to "family",
+        "ડોક્ટર" to "doctor",
+        "એન્જિનિયર" to "engineer",
+        "સ્ટુડન્ટ" to "student",
+        "ટીચર" to "teacher",
+        "એક્ઝામ" to "exam",
+        "રિઝલ્ટ" to "result",
+        "જોબ" to "job",
+        "સેલેરી" to "salary",
+        "ઓફર" to "offer",
+        "શોપિંગ" to "shopping",
+        "ટિકિટ" to "ticket",
+        "હોટલ" to "hotel",
+        "રેસ્ટોરન્ટ" to "restaurant",
+        "ફૂડ" to "food",
+        "પિઝા" to "pizza",
+        "બર્ગર" to "burger",
+        "આઈસ્ક્રીમ" to "icecream",
+        "આઇસ્ક્રીમ" to "icecream",
+        "મ્યુઝિક" to "music",
+        "મૂવી" to "movie",
+        "ગેમ" to "game",
+        "ક્રિકેટ" to "cricket",
+        "મેચ" to "match",
+        "ટીમ" to "team",
+        "લેપટોપ" to "laptop",
+        "કમ્પ્યુટર" to "computer",
+        "બેટરી" to "battery",
+        "ચાર્જર" to "charger",
+        "કેમેરા" to "camera",
+        "સ્ક્રીન" to "screen",
+        "બટન" to "button",
+        "ચેટ" to "chat",
+        "વોટ્સએપ" to "whatsapp",
+        "ઇન્સ્ટાગ્રામ" to "instagram",
+        "યુટ્યુબ" to "youtube",
+        "ગૂગલ" to "google",
+        "ફેસબુક" to "facebook",
+        "મેઈલ" to "mail",
+        "મેઇલ" to "mail",
+        "ઈમેઈલ" to "email",
+        "ઇમેઇલ" to "email",
+        "સર" to "sir",
+        "મેડમ" to "madam",
+        "બોસ" to "boss",
+        "ક્લાયન્ટ" to "client",
+        "પ્રોજેક્ટ" to "project",
+        "રિપોર્ટ" to "report",
+        "ડેટા" to "data",
+        "એરર" to "error",
+        "ચેન્જ" to "change",
+        "સ્ટાર્ટ" to "start",
+        "સ્ટોપ" to "stop",
+        "ઓપન" to "open",
+        "ક્લોઝ" to "close",
+        "સેવ" to "save",
+        "ડિલીટ" to "delete",
+        "એડિટ" to "edit",
+        "શેર" to "share",
+        "કોપી" to "copy",
+        "પેસ્ટ" to "paste",
+        "સેન્ડ" to "send",
+        "રિસીવ" to "receive",
+        "ટેસ્ટ" to "test",
+        "લેવલ" to "level",
+        "ક્વોલિટી" to "quality",
+        "એડ્રેસ" to "address",
+        "સિટી" to "city",
+        "રોડ" to "road",
+        "કાર" to "car",
+        "બાઈક" to "bike",
+        "બાઇક" to "bike",
+        "ફ્લાઈટ" to "flight",
+        "ફ્લાઇટ" to "flight",
+        "એરપોર્ટ" to "airport",
+        "રેડી" to "ready",
+        "બિઝી" to "busy",
+        "ફ્રી" to "free",
+        "લેટ" to "late",
+        "ફાસ્ટ" to "fast",
+        "સ્લો" to "slow",
+        "ન્યુ" to "new",
+        "ન્યૂ" to "new",
+        "ઓલ્ડ" to "old",
+        "સ્માર્ટ" to "smart",
+        "બેસ્ટ" to "best",
+        "ગ્રેટ" to "great",
+        "નાઈસ" to "nice",
+        "નાઇસ" to "nice",
+        "સુપર" to "super",
+        "સિમ્પલ" to "simple",
+        "ડિફરન્ટ" to "different",
+        "સેમ" to "same",
+        "સ્પેશિયલ" to "special",
+        "નોર્મલ" to "normal",
+        "ફાઈનલ" to "final",
+        "ફાઇનલ" to "final",
+        "ઓફિશિયલ" to "official",
+        "એક્સ્ટ્રા" to "extra",
+        "નેક્સ્ટ" to "next",
+        "લાસ્ટ" to "last",
+        "ફર્સ્ટ" to "first",
+        "પર્સનલ" to "personal",
+        "પબ્લિક" to "public",
+        "પ્રાઈવેટ" to "private",
+        "પ્રાઇવેટ" to "private",
+        "રિયલ" to "real",
+        "ફેક" to "fake",
+        "ડાયરેક્ટ" to "direct",
+        "ટ્રાય" to "try",
+        "વેઈટ" to "wait",
+        "વેઇટ" to "wait",
+        "ફીલ" to "feel",
+        "લવ" to "love",
+        "લાઈક" to "like",
+        "લાઇક" to "like",
+        "મિસ" to "miss",
+        "હોપ" to "hope",
+        "શોર" to "sure",
+        "સીરિયસ" to "serious",
+        "હેપ્પી" to "happy",
+        // Complex conjuncts & Sanskrit orthography words
+        "દ્વારકા" to "dwarka",
+        "શૃંગાર" to "shringar",
+        "પરીક્ષા" to "pariksha",
+        "દ્રાક્ષ" to "draksh",
+        "દ્રવ્ય" to "dravya",
+        "સમુદ્ર" to "samudra",
+        "ઋષિ" to "rushi",
+        "ઋતુ" to "rutu",
+        "ઋણ" to "run",
+        "શૃંખલા" to "shrunkhla",
+        "કૃપા" to "krupa",
+        "હૃદય" to "hruday",
+        "દૃષ્ટિ" to "drashti",
+        "વૃક્ષ" to "vruksh",
+        "મૃત્યુ" to "mrutyu",
+        "ગૃહ" to "gruh",
+        "પૃથ્વી" to "pruthvi",
+        "વિદ્યાર્થી" to "vidyarthi",
+        "વિદ્યા" to "vidya",
+        "પ્રાર્થના" to "prarthana",
+        "સ્વતંત્ર" to "swatantra",
+        "સંસ્કૃતિ" to "sanskruti",
+        "આશ્ચર્ય" to "ashcharya",
+        "શ્રદ્ધા" to "shraddha",
+        "શ્રેષ્ઠ" to "shreshtha",
+        "ક્ષમા" to "kshama",
+        "ક્ષેત્ર" to "kshetra",
+        "જ્ઞાન" to "gyan",
+        "વિજ્ઞાન" to "vigyan",
+        "ચંદ્ર" to "chandra",
+        "નરેન્દ્ર" to "narendra",
+        "રાજેન્દ્ર" to "rajendra",
+        "પવિત્ર" to "pavitra",
+        "ચિત્ર" to "chitra",
+        "સૂત્ર" to "sutra",
+        "રાષ્ટ્ર" to "rashtra",
+        "મહારાષ્ટ્ર" to "maharashtra",
+        "સ્વાસ્થ્ય" to "swasthya",
+        "અધ્યક્ષ" to "adhyaksh",
+        "વિશ્વાસ" to "vishwas",
+        "પ્રયાસ" to "prayas",
+        "લક્ષ્ય" to "lakshya",
+        "રક્ષા" to "raksha",
+        "શિક્ષા" to "shiksha",
+        "દીક્ષા" to "diksha",
+        "ઈશ્વર" to "ishwar",
+        "ભવિષ્ય" to "bhavishya",
+        "સત્ય" to "satya",
+        "ધર્મ" to "dharm",
+        "કર્મ" to "karm",
+        "પર્વત" to "parvat",
+        "દર્શન" to "darshan",
+        "સંપૂર્ણ" to "sampurna"
     )
 
     val FORMAL_DICTIONARY: HashMap<String, String> = HashMap(CASUAL_DICTIONARY).apply {
@@ -1070,6 +1311,28 @@ object GujaratiRomanizer {
             "આવજો" -> { alts.add("avjo"); alts.add("aavjo") }
             "હંમેશા" -> { alts.add("hamesha"); alts.add("hammesha") }
             "શુભેચ્છા" -> { alts.add("shubhechchha"); alts.add("shubhechha") }
+            "ફ્યુચર" -> { alts.add("fyuchar"); alts.add("future") }
+            "ફયુચર" -> { alts.add("fyuchar"); alts.add("future") }
+            "ઓપ્શન" -> { alts.add("opshan"); alts.add("option") }
+            "ટેન્શન" -> { alts.add("tenshan"); alts.add("tension") }
+            "મોબાઈલ" -> { alts.add("mobail"); alts.add("mobile") }
+            "મોબાઇલ" -> { alts.add("mobail"); alts.add("mobile") }
+            "સિસ્ટમ" -> { alts.add("sistam"); alts.add("system") }
+            "સ્પેલિંગ" -> { alts.add("speling"); alts.add("spelling") }
+            "વિડિયો" -> { alts.add("vidiyo"); alts.add("video") }
+            "બસ" -> { alts.add("bus"); alts.add("bas") }
+            "દ્વારકા" -> { alts.add("dvarka"); alts.add("dwarka") }
+            "શૃંગાર" -> { alts.add("shungar"); alts.add("shrungar") }
+            "પરીક્ષા" -> { alts.add("pareeksha"); alts.add("pariksha") }
+            "દ્રાક્ષ" -> { alts.add("draksha"); alts.add("draksh") }
+            "ઋષિ" -> { alts.add("rishi"); alts.add("rushi") }
+            "ઋતુ" -> { alts.add("ritu"); alts.add("rutu") }
+            "કૃષ્ણ" -> { alts.add("krushna"); alts.add("krishna") }
+        }
+
+        val orthoFix = getOrthographyCorrection(gujaratiWord)
+        if (orthoFix != null && !orthoFix.roman.equals(currentRoman, ignoreCase = true)) {
+            alts.add(0, orthoFix.roman)
         }
 
         if (customOverrides.containsKey(gujaratiWord)) {
@@ -1081,6 +1344,97 @@ object GujaratiRomanizer {
 
         alts.removeAll { it.equals(currentRoman, ignoreCase = true) }
         return alts.take(2)
+    }
+
+    data class OrthographyCorrection(
+        val suggested: String,
+        val roman: String,
+        val reason: String
+    )
+
+    private val ORTHOGRAPHY_CORRECTIONS: Map<String, OrthographyCorrection> = hashMapOf(
+        "પરિક્ષા" to OrthographyCorrection("પરીક્ષા", "pariksha", "દીર્ઘ ી"),
+        "પરિક્શા" to OrthographyCorrection("પરીક્ષા", "pariksha", "ક્ષ જોડાક્ષર"),
+        "પરીક્શા" to OrthographyCorrection("પરીક્ષા", "pariksha", "ક્ષ જોડાક્ષર"),
+        "દવારકા" to OrthographyCorrection("દ્વારકા", "dwarka", "દ્વા જોડાક્ષર"),
+        "દ્વાર્કા" to OrthographyCorrection("દ્વારકા", "dwarka", "દ્વારકા જોડણી"),
+        "દ્વરકા" to OrthographyCorrection("દ્વારકા", "dwarka", "દ્વા કાનો"),
+        "શ્રીંગાર" to OrthographyCorrection("શૃંગાર", "shringar", "શૃ માત્રા"),
+        "શ્રુંગાર" to OrthographyCorrection("શૃંગાર", "shringar", "શૃ માત્રા"),
+        "શ્રિંગાર" to OrthographyCorrection("શૃંગાર", "shringar", "શૃ માત્રા"),
+        "શુંગાર" to OrthographyCorrection("શૃંગાર", "shringar", "શૃ માત્રા"),
+        "રુષિ" to OrthographyCorrection("ઋષિ", "rushi", "સંસ્કૃત ઋ"),
+        "રૂષિ" to OrthographyCorrection("ઋષિ", "rushi", "સંસ્કૃત ઋ"),
+        "રુતુ" to OrthographyCorrection("ઋતુ", "rutu", "સંસ્કૃત ઋ"),
+        "રૂતુ" to OrthographyCorrection("ઋતુ", "rutu", "સંસ્કૃત ઋ"),
+        "દરાક્ષ" to OrthographyCorrection("દ્રાક્ષ", "draksh", "દ્રા જોડાક્ષર"),
+        "દ્રક્ષ" to OrthographyCorrection("દ્રાક્ષ", "draksh", "દ્રા કાનો"),
+        "ક્રીષ્ણ" to OrthographyCorrection("કૃષ્ણ", "krishna", "કૃ માત્રા"),
+        "ક્રુષ્ણ" to OrthographyCorrection("કૃષ્ણ", "krishna", "કૃ માત્રા"),
+        "સંસ્ક્રુતિ" to OrthographyCorrection("સંસ્કૃતિ", "sanskruti", "કૃ માત્રા"),
+        "પ્રુથ્વી" to OrthographyCorrection("પૃથ્વી", "pruthvi", "પૃ માત્રા"),
+        "પૃથવિ" to OrthographyCorrection("પૃથ્વી", "pruthvi", "દીર્ઘ ી"),
+        "વ્રુક્ષ" to OrthographyCorrection("વૃક્ષ", "vruksh", "વૃ + ક્ષ"),
+        "વૃક્શ" to OrthographyCorrection("વૃક્ષ", "vruksh", "ક્ષ જોડાક્ષર"),
+        "હ્રદય" to OrthographyCorrection("હૃદય", "hruday", "હૃ માત્રા"),
+        "હ્રુદય" to OrthographyCorrection("હૃદય", "hruday", "હૃ માત્રા"),
+        "આશિર્વાદ" to OrthographyCorrection("આશીર્વાદ", "ashirvad", "દીર્ઘ ી"),
+        "આર્શિવાદ" to OrthographyCorrection("આશીર્વાદ", "ashirvad", "રેફ વ પર"),
+        "સમુદર" to OrthographyCorrection("સમુદ્ર", "samudra", "દ્ર જોડાક્ષર"),
+        "સમૂદ્ર" to OrthographyCorrection("સમુદ્ર", "samudra", "હ્રસ્વ ુ"),
+        "ચંદર" to OrthographyCorrection("ચંદ્ર", "chandra", "દ્ર જોડાક્ષર"),
+        "વિસ્વાસ" to OrthographyCorrection("વિશ્વાસ", "vishwas", "શ્વ જોડાક્ષર"),
+        "શ્રધા" to OrthographyCorrection("શ્રદ્ધા", "shraddha", "દ્ધ જોડાક્ષર"),
+        "શ્રધ્ધા" to OrthographyCorrection("શ્રદ્ધા", "shraddha", "દ્ધ જોડાક્ષર"),
+        "ઈશવર" to OrthographyCorrection("ઈશ્વર", "ishwar", "શ્વ જોડાક્ષર"),
+        "ઇશ્વર" to OrthographyCorrection("ઈશ્વર", "ishwar", "દીર્ઘ ઈ"),
+        "મ્રુત્યુ" to OrthographyCorrection("મૃત્યુ", "mrutyu", "મૃ માત્રા"),
+        "વિદ્યાર્થિ" to OrthographyCorrection("વિદ્યાર્થી", "vidyarthi", "દીર્ઘ ી"),
+        "સંપુર્ણ" to OrthographyCorrection("સંપૂર્ણ", "sampurna", "દીર્ઘ ૂ"),
+        "દિવાલિ" to OrthographyCorrection("દિવાળી", "diwali", "દીર્ઘ ી"),
+        "નવરાત્રિ" to OrthographyCorrection("નવરાત્રી", "navratri", "દીર્ઘ ી"),
+        "ગુજરાતિ" to OrthographyCorrection("ગુજરાતી", "gujarati", "દીર્ઘ ી")
+    )
+
+    private val ORTHOGRAPHY_TRIGGERS: Map<String, List<String>> = hashMapOf(
+        "દ્" to listOf("દ્વારકા"),
+        "દ્વ" to listOf("દ્વારકા"),
+        "દ્વા" to listOf("દ્વારકા"),
+        "દ્ર" to listOf("દ્રાક્ષ", "દ્રવ્ય"),
+        "દ્રા" to listOf("દ્રાક્ષ"),
+        "શૃ" to listOf("શૃંગાર", "શૃંખલા"),
+        "ઋ" to listOf("ઋષિ", "ઋતુ", "ઋણ"),
+        "ક્ષ" to listOf("ક્ષમા", "ક્ષેત્ર", "પરીક્ષા"),
+        "કૃ" to listOf("કૃષ્ણ", "કૃપા"),
+        "હૃ" to listOf("હૃદય"),
+        "પૃ" to listOf("પૃથ્વી"),
+        "વૃ" to listOf("વૃક્ષ"),
+        "પરિ" to listOf("પરીક્ષા")
+    )
+
+    fun getOrthographyCorrection(word: String): OrthographyCorrection? {
+        val clean = word.trim()
+        if (clean.isEmpty()) return null
+        return ORTHOGRAPHY_CORRECTIONS[clean]
+    }
+
+    fun getOrthographySuggestions(prefix: String): List<String> {
+        val clean = prefix.trim()
+        if (clean.isEmpty()) return emptyList()
+        val result = ArrayList<String>()
+        val correction = ORTHOGRAPHY_CORRECTIONS[clean]
+        if (correction != null) {
+            result.add(correction.suggested)
+        }
+        val triggered = ORTHOGRAPHY_TRIGGERS[clean]
+        if (triggered != null) {
+            for (item in triggered) {
+                if (!result.contains(item)) {
+                    result.add(item)
+                }
+            }
+        }
+        return result.take(2)
     }
 
     private fun romanizeAlgorithmic(word: String, mode: Mode): String {
@@ -1204,6 +1558,37 @@ object GujaratiRomanizer {
                 continue
             }
 
+            // Complex conjuncts: દ્ર -> dr, દ્વ -> dw/dv, ત્ર -> tr, શ્ર -> shr
+            if (
+                next == VIRAMA &&
+                ((ch == '\u0AA6' && (next2 == '\u0AB0' || next2 == '\u0AB5')) ||
+                    (ch == '\u0AA4' && next2 == '\u0AB0') ||
+                    (ch == '\u0AB6' && next2 == '\u0AB0'))
+            ) {
+                val conjText = when {
+                    ch == '\u0AA6' && next2 == '\u0AB0' -> "dr"
+                    ch == '\u0AA6' && next2 == '\u0AB5' -> if (mode == Mode.FORMAL) "dv" else "dw"
+                    ch == '\u0AB6' && next2 == '\u0AB0' -> "shr"
+                    else -> "tr"
+                }
+                val unit = SyllableUnit(conjText, true, true, false, false, false, false, ch)
+                i += 3
+                val after = chars.getOrNull(i)
+                if (after == VIRAMA) {
+                    unit.hasTrailingVirama = true
+                    i++
+                } else {
+                    val m = after?.let { matraMap[it] }
+                    if (m != null) {
+                        unit.text += m
+                        unit.hasExplicitVowel = true
+                        i++
+                    }
+                }
+                units.add(unit)
+                continue
+            }
+
             val consRoman = consMap[ch]
             if (consRoman != null) {
                 var roman = consRoman
@@ -1302,18 +1687,16 @@ object GujaratiRomanizer {
             }
             if (u.hasAnusvara) {
                 val next = units.getOrNull(k + 1)
-                val isEnd = next == null || next.isDigitOrOther
-                when {
-                    isEnd -> {
-                        if (mode == Mode.FORMAL) {
-                            sb.append('n')
-                        }
+                if (next == null || next.isDigitOrOther) {
+                    if (mode == Mode.FORMAL) {
+                        sb.append('n')
                     }
-                    next.isConsonant && NASAL_CONSONANTS.contains(next.originalChar) -> {
-                        // Avoid doubled nasals like હંમેશા -> hammesha
-                    }
-                    next.isConsonant && LABIAL_CONSONANTS.contains(next.originalChar) -> sb.append('m')
-                    else -> sb.append('n')
+                } else if (next.isConsonant && NASAL_CONSONANTS.contains(next.originalChar)) {
+                    // Avoid doubled nasals like હંમેશા -> hammesha
+                } else if (next.isConsonant && LABIAL_CONSONANTS.contains(next.originalChar)) {
+                    sb.append('m')
+                } else {
+                    sb.append('n')
                 }
             }
         }
