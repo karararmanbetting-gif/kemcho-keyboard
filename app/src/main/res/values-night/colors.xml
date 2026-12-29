@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#2292A4</color>
+    <color name="accent_pressed">#187180</color>
+    <color name="accent_text">#FFFFFF</color>
+    <color name="accent_soft">#15363D</color>
+
+    <color name="app_bg">#0E1217</color>
+    <color name="card_bg">#181E27</color>
+    <color name="card_stroke">#28313E</color>
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#CBD5E1</color>
+    <color name="text_muted">#94A3B8</color>
+
+    <color name="kb_bg">#13171D</color>
+    <color name="kb_strip_bg">#1B212A</color>
+    <color name="kb_divider">#2A3340</color>
+    <color name="key_bg">#28303D</color>
+    <color name="key_bg_pressed">#384354</color>
+    <color name="key_shadow">#0C0F14</color>
+    <color name="key_fn_bg">#1E2530</color>
+    <color name="key_fn_bg_pressed">#2F3A4A</color>
+    <color name="key_fn_shadow">#0B0E12</color>
+    <color name="key_text">#F8FAFC</color>
+    <color name="key_hint">#94A3B8</color>
+    <color name="chip_bg">#242C38</color>
+    <color name="chip_stroke">#3B4758</color>
+    <color name="chip_text">#5EEAD4</color>
+
+    <color name="status_ok">#5EEAD4</color>
+    <color name="status_ok_bg">#134E4A</color>
+    <color name="status_danger">#F87171</color>
+</resources>

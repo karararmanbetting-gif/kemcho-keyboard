@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KemCho Keyboard</string>
+    <string name="ime_name">KemCho Gujarati (→ English Letters)</string>
+    <string name="subtype_gujarati_roman">Gujarati → Gujlish</string>
+
+    <string name="setup_title">KemCho Keyboard</string>
+    <string name="setup_subtitle">Tap pure Gujarati keys and send natural English-letter Gujlish (like \"kem cho?\") into WhatsApp or any app.</string>
+    <string name="step_1_title">1. Enable Keyboard</string>
+    <string name="step_1_desc">Turn on KemCho Gujarati inside Android Languages &amp; Input settings.</string>
+    <string name="step_1_button">Enable Keyboard</string>
+    <string name="step_1_done">Enabled</string>
+
+    <string name="step_2_title">2. Select Keyboard</string>
+    <string name="step_2_desc">Switch your active keyboard to KemCho Gujarati.</string>
+    <string name="step_2_button">Select Keyboard</string>
+    <string name="step_2_done">Active</string>
+
+    <string name="test_box_title">Try It Here</string>
+    <string name="test_box_hint">Tap here and type કેમ છો using KemCho keyboard…</string>
+
+    <string name="settings_title">Keyboard Settings</string>
+    <string name="setting_mode_title">Default Spelling Mode</string>
+    <string name="setting_mode_desc">Casual uses everyday chat spellings (cho, hu, su). Formal uses closer phonetics (chho, hun, shun).</string>
+    <string name="mode_casual">Casual</string>
+    <string name="mode_formal">Formal</string>
+    <string name="setting_vibration">Key Vibration</string>
+    <string name="setting_vibration_desc">Subtle haptic feedback on key press</string>
+    <string name="setting_height">Keyboard Height</string>
+
+    <string name="custom_dict_title">Custom Word Overrides</string>
+    <string name="custom_dict_desc">Force your preferred English spelling for any Gujarati word.</string>
+    <string name="add_word">Add Word</string>
+    <string name="edit_word">Edit Word</string>
+    <string name="hint_gujarati_word">Gujarati word (e.g. છો)</string>
+    <string name="hint_roman_word">Roman spelling (e.g. chho)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="empty_custom_dict">No custom overrides yet. Tap \"Add Word\" to add one.</string>
+
+    <string name="space_label">Gujarati → Gujlish</string>
+    <string name="preview_placeholder">Tap Gujarati keys…</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_enter">Enter or Send</string>
+    <string name="cd_shift">More letters and vowels</string>
+    <string name="cd_globe">Switch keyboard</string>
+    <string name="cd_edit">Edit</string>
+    <string name="cd_delete">Delete</string>
+</resources>
