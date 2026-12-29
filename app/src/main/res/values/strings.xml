@@ -60,7 +60,7 @@
     <string name="lang_gu">ગુ</string>
     <string name="space_label_en">English</string>
     <string name="english_mode_label">English (QWERTY)</string>
-    <string name="english_sym_label">?123</string>
+    <string name="english_sym_label">\?123</string>
     <string name="english_abc_label">ABC</string>
     <string name="gujarati_abc_label">કખગ</string>
     <string name="cd_emoji">Emojis and Gujarati stickers</string>
