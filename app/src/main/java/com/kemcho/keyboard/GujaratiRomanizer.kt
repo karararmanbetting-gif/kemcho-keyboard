@@ -638,8 +638,9 @@ object GujaratiRomanizer {
             val next = chars.getOrNull(i + 1)
             val next2 = chars.getOrNull(i + 2)
 
-            DIGITS[ch]?.let {
-                sb.append(it)
+            val digit = DIGITS[ch]
+            if (digit != null) {
+                sb.append(digit)
                 i++
                 continue
             }
@@ -677,8 +678,9 @@ object GujaratiRomanizer {
                 continue
             }
 
-            vowelMap[ch]?.let {
-                sb.append(it)
+            val vowel = vowelMap[ch]
+            if (vowel != null) {
+                sb.append(vowel)
                 i++
                 continue
             }
@@ -764,8 +766,9 @@ object GujaratiRomanizer {
                 continue
             }
 
-            matraMap[ch]?.let {
-                sb.append(it)
+            val matra = matraMap[ch]
+            if (matra != null) {
+                sb.append(matra)
                 i++
                 continue
             }
