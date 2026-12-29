@@ -1330,11 +1330,6 @@ object GujaratiRomanizer {
             "કૃષ્ણ" -> { alts.add("krushna"); alts.add("krishna") }
         }
 
-        val orthoFix = getOrthographyCorrection(gujaratiWord)
-        if (orthoFix != null && !orthoFix.roman.equals(currentRoman, ignoreCase = true)) {
-            alts.add(0, orthoFix.roman)
-        }
-
         if (customOverrides.containsKey(gujaratiWord)) {
             val builtIn = romanizeWord(gujaratiWord, mode, emptyMap())
             if (builtIn.isNotEmpty() && !builtIn.equals(currentRoman, ignoreCase = true)) {
@@ -1342,8 +1337,15 @@ object GujaratiRomanizer {
             }
         }
 
-        alts.removeAll { it.equals(currentRoman, ignoreCase = true) }
-        return alts.take(2)
+        val ordered = LinkedHashSet<String>()
+        val orthoFix = getOrthographyCorrection(gujaratiWord)
+        if (orthoFix != null && !orthoFix.roman.equals(currentRoman, ignoreCase = true)) {
+            ordered.add(orthoFix.roman)
+        }
+        ordered.addAll(alts)
+
+        ordered.removeAll { it.equals(currentRoman, ignoreCase = true) }
+        return ordered.take(2)
     }
 
     data class OrthographyCorrection(
