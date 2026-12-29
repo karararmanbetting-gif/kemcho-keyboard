@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -17,6 +18,73 @@ import { transliterateGujaratiToGujlish } from '../utils/gujaratiTransliterator'
 import { UiLanguage } from '../utils/uiStrings';
 
 type LearnSubTab = 'read' | 'quiz' | 'conjuncts';
+
+interface HalfCharDemo {
+  id: 'sth' | 'str' | 'sya';
+  label: string;
+  sound: string;
+  keys: { ch: string; isHalant?: boolean }[];
+  stages: string[];
+  exampleGu: string;
+  exampleRoman: string;
+  noteEn: string;
+  noteHi: string;
+  noteGu: string;
+}
+
+const HALF_CHAR_DEMOS: HalfCharDemo[] = [
+  {
+    id: 'sth',
+    label: 'સ્થ',
+    sound: 'sth',
+    keys: [
+      { ch: 'સ' },
+      { ch: '◌્', isHalant: true },
+      { ch: 'થ' },
+    ],
+    stages: ['સ', 'સ્', 'સ્થ'],
+    exampleGu: 'સ્થાન',
+    exampleRoman: 'sthan',
+    noteEn: 'Tap સ, then tap the half-key (◌્) so it becomes સ્, then tap થ.',
+    noteHi: 'पहले સ दबाएँ, फिर आधा करने वाली कुंजी (◌્) दबाएँ (સ્), और फिर થ दबाएँ।',
+    noteGu: 'પહેલા સ દબાવો, પછી અડધો કરવાની કી (◌્) દબાવો (સ્), અને પછી થ દબાવો.',
+  },
+  {
+    id: 'str',
+    label: 'સ્ત્ર',
+    sound: 'str',
+    keys: [
+      { ch: 'સ' },
+      { ch: '◌્', isHalant: true },
+      { ch: 'ત' },
+      { ch: '◌્', isHalant: true },
+      { ch: 'ર' },
+    ],
+    stages: ['સ', 'સ્', 'સ્ત', 'સ્ત્', 'સ્ત્ર'],
+    exampleGu: 'શાસ્ત્ર',
+    exampleRoman: 'shastra',
+    noteEn: 'Chain two halants (◌્) to join three letters seamlessly: સ્ + ત્ + ર.',
+    noteHi: 'तीन अक्षर जोड़ने के लिए दो बार (◌્) दबाएँ: સ્ + ત્ + ર.',
+    noteGu: 'ત્રણ અક્ષર જોડવા માટે બે વાર અડધો (◌્) દબાવો: સ્ + ત્ + ર.',
+  },
+  {
+    id: 'sya',
+    label: 'સ્યા',
+    sound: 'sya',
+    keys: [
+      { ch: 'સ' },
+      { ch: '◌્', isHalant: true },
+      { ch: 'ય' },
+      { ch: 'ા' },
+    ],
+    stages: ['સ', 'સ્', 'સ્ય', 'સ્યા'],
+    exampleGu: 'સમસ્યા',
+    exampleRoman: 'samasya',
+    noteEn: 'Great for words like સમસ્યા — press સ, then ◌્ (સ્), then ય and ા.',
+    noteHi: 'સમસ્યા जैसे शब्दों के लिए સ → ◌્ (સ્) → ય → ા दबाएँ।',
+    noteGu: 'સમસ્યા જેવા શબ્દો માટે સ → ◌્ (સ્) → ય → ા દબાવો.',
+  },
+];
 
 export interface LearnProgress {
   readIds: string[];
@@ -58,9 +126,11 @@ export function LearnPanel({
 
   const [quizIdx, setQuizIdx] = useState<number>(0);
   const [pickedOption, setPickedOption] = useState<number | null>(null);
+  const [demoId, setDemoId] = useState<HalfCharDemo['id']>('sth');
 
   const snippet = NEWSPAPER_SNIPPETS[snippetIdx];
   const quiz = SPELLING_QUIZ[quizIdx];
+  const activeDemo = HALF_CHAR_DEMOS.find((d) => d.id === demoId) ?? HALF_CHAR_DEMOS[0];
   const isSnippetRead = progress.readIds.includes(snippet.id);
 
   const handleSelectOption = (idx: number) => {
@@ -136,6 +206,38 @@ export function LearnPanel({
           </button>
         ))}
       </div>
+
+      {/* Subtle visual indicator banner jumping straight to the joḍākṣar tutorial */}
+      {subTab !== 'conjuncts' && (
+        <button
+          type="button"
+          onClick={() => setSubTab('conjuncts')}
+          className="w-full px-3 py-2 rounded-xl border border-[#0B5D6B]/25 bg-[#F4F8F9] hover:bg-[#E7F2F4] transition-colors flex items-center justify-between gap-2 text-left cursor-pointer"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-gujarati inline-flex items-center justify-center w-7 h-7 rounded-lg bg-white border border-[#0B5D6B]/40 text-[#0B5D6B] text-sm font-bold shadow-[0_1px_0_rgba(11,93,107,0.2)] shrink-0">
+              ◌્
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-[#0F172A] leading-tight truncate">
+                {uiLang === 'en'
+                  ? 'How to type half-letters (joḍākṣar)'
+                  : uiLang === 'hi'
+                    ? 'आधा अक्षर (जोड़ाक्षर) कैसे लिखें'
+                    : 'અડધો અક્ષર (જોડાક્ષર) કેવી રીતે લખવો'}
+              </p>
+              <p className="font-gujarati text-[10px] text-[#475569] leading-tight truncate">
+                {uiLang === 'en'
+                  ? 'Quick visual guide for સ્થ, સ્ત્ર & સ્યા'
+                  : uiLang === 'hi'
+                    ? 'સ્થ, સ્ત્ર और સ્યા का आसान तरीका देखें'
+                    : 'સ્થ, સ્ત્ર અને સ્યા માટે સરળ રીત જુઓ'}
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="w-4 h-4 text-[#0B5D6B] shrink-0" />
+        </button>
+      )}
 
       {subTab === 'read' && (
         <div className="space-y-3">
@@ -391,37 +493,189 @@ export function LearnPanel({
       )}
 
       {subTab === 'conjuncts' && (
-        <div className="grid grid-cols-2 gap-2">
-          {CONJUNCT_CARDS.map((card) => (
-            <button
-              key={card.glyph}
-              type="button"
-              onClick={() => {
-                speakGujarati(card.exampleGu);
-                onPracticeInKeyboard(card.exampleGu);
-              }}
-              className="text-left p-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0B5D6B] transition-colors cursor-pointer"
-            >
-              <div className="flex items-baseline justify-between gap-1">
-                <span className="font-gujarati text-2xl font-bold text-[#0B5D6B]">
-                  {card.glyph}
-                </span>
-                <span className="font-mono text-[11px] font-semibold text-[#64748B]">
-                  {card.sound}
+        <div className="space-y-3">
+          {/* Dedicated Half-Character (Joḍākṣar) Tutorial Card */}
+          <div className="rounded-2xl border border-[#0B5D6B]/30 bg-gradient-to-br from-[#F4F8F9] to-white p-3.5 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="relative shrink-0">
+                  <span
+                    aria-hidden="true"
+                    className="font-gujarati inline-flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-white border-2 border-[#0B5D6B] text-[#0B5D6B] shadow-[0_2px_0_rgba(11,93,107,0.22)]"
+                  >
+                    <span className="text-lg font-bold leading-none">◌્</span>
+                    <span className="text-[8px] font-semibold uppercase tracking-wide leading-none mt-0.5">
+                      {uiLang === 'hi' ? 'आधा' : uiLang === 'gu' ? 'અડધો' : 'half'}
+                    </span>
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[#0F172A] leading-snug">
+                    {uiLang === 'en'
+                      ? 'Half-Character (Joḍākṣar) Guide'
+                      : uiLang === 'hi'
+                        ? 'आधा अक्षर (जोड़ाक्षर) गाइड'
+                        : 'અડધો અક્ષર (જોડાક્ષર) માર્ગદર્શિકા'}
+                  </p>
+                  <p className="text-[11px] text-[#475569] leading-snug mt-0.5">
+                    {uiLang === 'en'
+                      ? 'Tap the highlighted ◌્ key after any consonant to make it half.'
+                      : uiLang === 'hi'
+                        ? 'किसी भी व्यंजन के बाद ◌્ कुंजी दबाकर उसे आधा बनाएँ।'
+                        : 'કોઈપણ વ્યંજન પછી ◌્ કી દબાવીને તેને અડધો બનાવો.'}
+                  </p>
+                </div>
+              </div>
+              <span className="font-gujarati text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 whitespace-nowrap shrink-0">
+                સ્ + થ = સ્થ
+              </span>
+            </div>
+
+            {/* Interactive example selector */}
+            <div className="flex items-center gap-1.5">
+              {HALF_CHAR_DEMOS.map((demo) => {
+                const active = demo.id === activeDemo.id;
+                return (
+                  <button
+                    key={demo.id}
+                    type="button"
+                    onClick={() => setDemoId(demo.id)}
+                    className={`flex-1 min-h-[34px] px-2 rounded-lg border text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#0B5D6B] border-[#0B5D6B] text-white'
+                        : 'bg-white border-[#CBD5E1] text-[#0F172A] hover:border-[#0B5D6B]'
+                    }`}
+                  >
+                    <span className="font-gujarati text-[15px] leading-none">{demo.label}</span>
+                    <span
+                      className={`font-mono text-[10px] ${
+                        active ? 'text-white/80' : 'text-[#64748B]'
+                      }`}
+                    >
+                      {demo.sound}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Visual keycap sequence */}
+            <div className="rounded-xl bg-white border border-[#E2E8F0] p-2.5 space-y-2">
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                {activeDemo.keys.map((k, idx) => (
+                  <div key={`${activeDemo.id}-${idx}`} className="inline-flex items-center gap-1">
+                    <span
+                      className={`font-gujarati inline-flex flex-col items-center justify-center min-w-[34px] h-9 px-2 rounded-lg border text-[16px] font-bold ${
+                        k.isHalant
+                          ? 'bg-[#0B5D6B]/10 border-[#0B5D6B] text-[#0B5D6B] shadow-[0_2px_0_rgba(11,93,107,0.2)]'
+                          : 'bg-[#F8FAFC] border-[#CBD5E1] text-[#0F172A] shadow-[0_2px_0_#E2E8F0]'
+                      }`}
+                    >
+                      {k.ch}
+                    </span>
+                    {idx < activeDemo.keys.length - 1 && (
+                      <span className="text-[11px] font-bold text-[#94A3B8]">+</span>
+                    )}
+                  </div>
+                ))}
+                <span className="text-xs font-bold text-[#94A3B8] mx-0.5">=</span>
+                <span className="font-gujarati inline-flex items-center justify-center h-9 px-2.5 rounded-lg bg-amber-50 border border-amber-300 text-[#0F172A] text-[18px] font-bold">
+                  {activeDemo.label}
                 </span>
               </div>
-              <p className="font-gujarati text-[11px] text-[#475569] mt-0.5">{card.parts}</p>
-              <p className="font-gujarati text-[13px] font-semibold text-[#0F172A] mt-1">
-                {card.exampleGu}{' '}
-                <span className="font-mono text-[10px] font-normal text-[#64748B]">
-                  {card.exampleRoman}
+
+              {/* Live formation stage indicator */}
+              <div className="flex flex-wrap items-center justify-center gap-1 pt-1.5 border-t border-[#F1F5F9]">
+                {activeDemo.stages.map((stage, idx) => {
+                  const isLast = idx === activeDemo.stages.length - 1;
+                  return (
+                    <div key={`${activeDemo.id}-st-${idx}`} className="inline-flex items-center gap-1">
+                      <span
+                        className={`font-gujarati px-1.5 py-0.5 rounded text-[12px] font-semibold ${
+                          isLast
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-[#F1F5F9] text-[#475569]'
+                        }`}
+                      >
+                        {stage}
+                      </span>
+                      {!isLast && <span className="text-[10px] text-[#94A3B8]">→</span>}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <p className="text-[11px] text-[#475569] leading-relaxed text-center">
+                {uiLang === 'en'
+                  ? activeDemo.noteEn
+                  : uiLang === 'hi'
+                    ? activeDemo.noteHi
+                    : activeDemo.noteGu}
+              </p>
+            </div>
+
+            {/* Quick try & listen actions */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => speakGujarati(activeDemo.exampleGu)}
+                className="min-h-[36px] px-3 rounded-xl bg-white border border-[#CBD5E1] hover:border-[#0B5D6B] text-[#0F172A] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Volume2 className="w-3.5 h-3.5 text-[#0B5D6B]" />
+                <span className="font-gujarati">{activeDemo.exampleGu}</span>
+                <span className="font-mono text-[10px] text-[#64748B]">
+                  ({activeDemo.exampleRoman})
                 </span>
-              </p>
-              <p className="font-gujarati text-[10px] text-[#64748B] mt-0.5 leading-snug">
-                {card.tip}
-              </p>
-            </button>
-          ))}
+              </button>
+              <button
+                type="button"
+                onClick={() => onPracticeInKeyboard(activeDemo.exampleGu)}
+                className="flex-1 min-h-[36px] px-3 rounded-xl bg-[#0B5D6B] hover:bg-[#084853] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Keyboard className="w-3.5 h-3.5" />
+                <span>
+                  {uiLang === 'en'
+                    ? 'Try in keyboard'
+                    : uiLang === 'hi'
+                      ? 'कीबोर्ड में आज़माएँ'
+                      : 'કીબોર્ડમાં લખી જુઓ'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {CONJUNCT_CARDS.map((card) => (
+              <button
+                key={card.glyph}
+                type="button"
+                onClick={() => {
+                  speakGujarati(card.exampleGu);
+                  onPracticeInKeyboard(card.exampleGu);
+                }}
+                className="text-left p-2.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0B5D6B] transition-colors cursor-pointer"
+              >
+                <div className="flex items-baseline justify-between gap-1">
+                  <span className="font-gujarati text-2xl font-bold text-[#0B5D6B]">
+                    {card.glyph}
+                  </span>
+                  <span className="font-mono text-[11px] font-semibold text-[#64748B]">
+                    {card.sound}
+                  </span>
+                </div>
+                <p className="font-gujarati text-[11px] text-[#475569] mt-0.5">{card.parts}</p>
+                <p className="font-gujarati text-[13px] font-semibold text-[#0F172A] mt-1">
+                  {card.exampleGu}{' '}
+                  <span className="font-mono text-[10px] font-normal text-[#64748B]">
+                    {card.exampleRoman}
+                  </span>
+                </p>
+                <p className="font-gujarati text-[10px] text-[#64748B] mt-0.5 leading-snug">
+                  {card.tip}
+                </p>
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

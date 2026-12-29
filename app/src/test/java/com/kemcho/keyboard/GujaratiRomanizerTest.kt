@@ -1,6 +1,7 @@
 package com.kemcho.keyboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -286,9 +287,9 @@ class GujaratiRomanizerTest {
         assertTrue(viAnalysis.suggestions.any { it.commitText == "V" })
 
         // Real word safety: વીસ (20) must NOT become an acronym
-        assertEquals(null, SmartAcronymEngine.decodeAcronym("વીસ", isHindi = false))
-        assertEquals(null, SmartAcronymEngine.getExactAcronym("વીસ", isHindi = false))
-        assertEquals(null, SmartAcronymEngine.decodeAcronym("बस", isHindi = true))
+        assertNull(SmartAcronymEngine.decodeAcronym("વીસ", isHindi = false))
+        assertNull(SmartAcronymEngine.getExactAcronym("વીસ", isHindi = false))
+        assertNull(SmartAcronymEngine.decodeAcronym("बस", isHindi = true))
 
         // External dictionary hook works & stays below custom overrides
         GujaratiRomanizer.setExternalDictionary(mapOf("વ્હોટ્સએપ" to "WhatsApp"))

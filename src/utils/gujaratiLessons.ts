@@ -142,6 +142,10 @@ export const NEWSPAPER_SNIPPETS: ReadingSnippet[] = [
 ];
 
 export const CONJUNCT_CARDS: ConjunctCard[] = [
+  { glyph: 'સ્થ', parts: 'સ્ + થ', sound: 'sth', exampleGu: 'સ્થાન', exampleRoman: 'sthan', tip: 'અડધો ‘સ’ + ‘થ’ (રાજસ્થાન, સ્થિતિ)' },
+  { glyph: 'સ્ત્ર', parts: 'સ્ + ત્ + ર', sound: 'str', exampleGu: 'શાસ્ત્ર', exampleRoman: 'shastra', tip: 'બે વાર ‘્’ વાપરી ત્રણ અક્ષર જોડો' },
+  { glyph: 'સ્ય', parts: 'સ્ + ય', sound: 'sy', exampleGu: 'સમસ્યા', exampleRoman: 'samasya', tip: 'અડધો ‘સ’ + ‘ય’ (વ્યક્તિ જેવું)' },
+  { glyph: 'સ્ત', parts: 'સ્ + ત', sound: 'st', exampleGu: 'પુસ્તક', exampleRoman: 'pustak', tip: 'અડધો ‘સ’ + ‘ત’ (રસ્તો, વ્યસ્ત)' },
   { glyph: 'ક્ષ', parts: 'ક્ + ષ', sound: 'ksh', exampleGu: 'પરીક્ષા', exampleRoman: 'pariksha', tip: '‘ક’ અને ‘ષ’ મળીને બને છે' },
   { glyph: 'જ્ઞ', parts: 'જ્ + ઞ', sound: 'gy / gn', exampleGu: 'જ્ઞાન', exampleRoman: 'gyan', tip: 'ગુજરાતીમાં ‘ગ્ય’ જેવો અવાજ' },
   { glyph: 'ત્ર', parts: 'ત્ + ર', sound: 'tr', exampleGu: 'મિત્ર', exampleRoman: 'mitra', tip: '‘ત’ ની સાથે ‘ર’ જોડાય' },
